@@ -25,15 +25,16 @@
 <template id="posts">
 <article id="gateway-testing" data-category="工程实践" data-tags="自动化测试,ONT,FTTR,Playwright,pytest">
 <h1>ONT 与 FTTR 网关自动化测试</h1>
-<p>同一个功能，在单台光猫、FTTR 主网关和从网关上都要验证。我把重复的网页操作和设备状态检查交给自动化测试框架，失败时可以直接从报告里查看现场截图。</p>
+<p>面向中国移动智能网关的自动化测试框架，支持 ONT 单网关、FTTR 主网关和从网关，覆盖 Web 界面操作、Telnet 和 SSH 远程测试及 Ping 连通性检查。</p>
 <section>
-<h2>页面显示成功，设备真的生效了吗？</h2>
-<p>以网络配置为例，点击保存后，页面提示操作成功只是第一步。测试还可以读取设备状态，再检查网络连通性，分别确认页面、设备和实际网络的表现。</p>
-<div class="steps"><span>网页操作</span><span>设备状态核对</span><span>连通性验证</span></div>
-<h2>一套用例如何适配多种网关？</h2>
-<p>框架用 Playwright 操作管理页面，把菜单入口、按钮位置等差异封装在页面对象中。测试用例只描述要验证的行为。页面改版时，常用操作可以集中维护。</p>
-<h2>失败后从哪里查起？</h2>
-<p>pytest 负责组织和执行用例，Allure 和 HTML 报告汇总结果。遇到失败时，先看出错步骤和自动截图，再对照设备状态与连通性检查结果，缩小排查范围。</p>
+<h2>主要特性</h2>
+<ul>
+<li><strong>多协议测试</strong>　使用 Playwright 操作 Web 管理页面，通过 Telnet、SSH 执行远程命令，用 Ping 检查网络连通性。</li>
+<li><strong>页面对象模式（Page Object）</strong>　将页面元素和操作封装在一起，方便复用和维护。</li>
+<li><strong>测试报告</strong>　使用 Allure 和 pytest-html 生成报告，测试失败时自动截图。</li>
+</ul>
+<h2>真机适配</h2>
+<p>测试用例按 ONT 单网关、FTTR 主网关和从网关分组。接入真机前，需根据具体设备调整登录页面的元素定位和连接配置。</p>
 </section></article>
 <article id="agentcore-light" data-category="工程实践" data-tags="Claude Code,Ubuntu,蓝牙,ESP32">
 <h1>给 Claude Code 接一盏桌面状态灯</h1>

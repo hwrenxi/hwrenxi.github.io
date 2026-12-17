@@ -53,7 +53,13 @@ function render(){
   document.title=(post?.querySelector('h1').textContent || (key==='home'?'':menu[key][0]))+ (post||key!=='home'?' | ':'')+'Renxi 的技术博客'
   main.replaceChildren()
   if (post) display(post,true)
-  else if(key==='home') posts.filter(p=>!p.matches('.lesson')||p.id==='course').forEach(p=>display(p,false))
+  else if(key==='home') {
+    const works = posts.find(p=>p.id==='works')
+    if (works) display(works,false)
+    for (const p of posts) {
+      if (p!==works && (!p.matches('.lesson') || p.id==='course')) display(p,false)
+    }
+  }
   else {
     const box=document.createElement('article')
     main.append(box)

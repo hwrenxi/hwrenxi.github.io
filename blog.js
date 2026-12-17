@@ -57,7 +57,7 @@ function render(){
     main.append(box)
     box.innerHTML='<h1>'+menu[key][0]+'</h1>'
     if(key==='archive') box.innerHTML+='<h2>2026</h2>'+list(posts)
-    if(key==='about') box.innerHTML+='<h2>你好，我是 Renxi。</h2><p>我在这里记录昇腾 NPU 上的推理与算子开发笔记。我喜欢把复杂的问题画成图，或者用一组能手算的数字讲清楚。</p><p>第一次来，可以从<a href="#kv-cache">《KV Cache 到底占多少显存？》</a>读起。</p><a class="more" href="https://github.com/hwrenxi">GitHub · hwrenxi</a>'
+    if(key==='about') box.innerHTML+='<h2>你好，我是 Renxi。</h2><p>我在这里记录昇腾 NPU 上的推理与算子开发笔记。我喜欢把复杂的问题画成图，或者用一组能手算的数字讲清楚。</p><p>第一次来，可以从<a href="#course">《模型评测项目系列课程》</a>读起。</p><a class="more" href="https://github.com/hwrenxi">GitHub · hwrenxi</a>'
     if(key==='tags'||key==='categories'){
       const match=(p,t)=>key==='tags'?tags(p).includes(t):p.dataset.category===t
       box.innerHTML+='<div class="links">'+groups[key].map(t=>`<a class="${filter===t?'active':''}" href="#${key}/${t}">${t} (${posts.filter(p=>match(p,t)).length})</a>`).join('')+'</div>'+list(posts.filter(p=>!filter||match(p,filter)))

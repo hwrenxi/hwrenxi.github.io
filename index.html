@@ -23,6 +23,18 @@
 </aside>
 <div><main></main><footer>© 2026 Renxi</footer></div>
 <template id="posts">
+<article id="gateway-testing" data-category="工程实践" data-tags="自动化测试,ONT,FTTR,Playwright,pytest">
+<h1>ONT 与 FTTR 网关自动化测试</h1>
+<p>同一个功能，在单台光猫、FTTR 主网关和从网关上都要验证。我把重复的网页操作和设备状态检查交给自动化测试框架，失败时可以直接从报告里查看现场截图。</p>
+<section>
+<h2>页面显示成功，设备真的生效了吗？</h2>
+<p>以网络配置为例，点击保存后，页面提示操作成功只是第一步。测试还可以读取设备状态，再检查网络连通性，分别确认页面、设备和实际网络的表现。</p>
+<div class="steps"><span>网页操作</span><span>设备状态核对</span><span>连通性验证</span></div>
+<h2>一套用例如何适配多种网关？</h2>
+<p>框架用 Playwright 操作管理页面，把菜单入口、按钮位置等差异封装在页面对象中。测试用例只描述要验证的行为。页面改版时，常用操作可以集中维护。</p>
+<h2>失败后从哪里查起？</h2>
+<p>pytest 负责组织和执行用例，Allure 和 HTML 报告汇总结果。遇到失败时，先看出错步骤和自动截图，再对照设备状态与连通性检查结果，缩小排查范围。</p>
+</section></article>
 <article id="agentcore-light" data-category="工程实践" data-tags="Claude Code,Ubuntu,蓝牙,ESP32">
 <h1>给 Claude Code 接一盏桌面状态灯</h1>
 <p>不用切回终端，看一眼灯光就知道 Claude Code 的工作状态。我在 Ubuntu 24.04 上用 Python 和低功耗蓝牙接通了 AgentCore-Light v1。<a href="https://github.com/hwrenxi/agentcore-light-ubuntu-claude">在 GitHub 查看项目 ↗</a></p>
@@ -3864,8 +3876,8 @@ class DotDemo(Scene):
 </section></article>
 
 <article id="works" data-category="工程实践" data-tags="昇腾,Atlas,MindIE,模型部署">
-<h1>AI 与昇腾作品集</h1>
-<p>从检查 NPU 健康状态，到验证推理接口，再到比较不同部署参数下的表现，这三个工具分别解决一个问题。</p>
+<h1>我的作品</h1>
+<p>这里收录了我做的昇腾推理工具、桌面状态灯适配和网关自动化测试项目。</p>
 <section>
 <div class="steps"><a href="#works/inspect">设备巡检</a><a href="#works/atlas">服务验证</a><a href="#works/bench">推理压测</a></div>
 <h2 id="inspect">昇腾 NPU 巡检平台</h2>
@@ -3877,6 +3889,8 @@ class DotDemo(Scene):
 <h2 id="bench">MindIE 推理部署与压测工具</h2>
 <p>面向昇腾 310P3 的推理服务，通过 SSH 管理部署，检查服务健康状态，再通过兼容接口发起压测。</p>
 <p>比较两组并发设置时，先固定模型、输入长度和输出长度。把总吞吐量和首个 token 的等待时间放在一起看，就能判断提高并发给用户带来了什么变化。<a href="#07">查看压测方法 »</a></p>
+<h2>自动化测试</h2>
+<p><a href="#gateway-testing">ONT 与 FTTR 网关自动化测试 · 项目介绍 »</a></p>
 <h2>桌面工具</h2>
 <p><a href="#agentcore-light">AgentCore-Light v1 · 在 Ubuntu 上用蓝牙同步 Claude Code 的工作状态 »</a></p>
 <h2>配套手算教程</h2>
@@ -3930,7 +3944,7 @@ class DotDemo(Scene):
 <tr><td>0.05</td><td>1/80</td><td>4.31</td></tr></table>
 <p>中间一步的概率降到原来的五分之一，整段的 PPL 就乘上 ∛5。试着把三个概率都改成 0.5，答案是 2。</p>
 <p>比较模型时要保持评测文本、分词方式和上下文设置一致。较低的 PPL 表示模型更容易预测这段文本，指令遵循能力还要用具体任务验证。</p>
-<p><a href="#works">返回 AI 与昇腾作品集 »</a></p>
+<p><a href="#works">返回作品集 »</a></p>
 </section></article>
 </template>
 </body></html>

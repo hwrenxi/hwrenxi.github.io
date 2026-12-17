@@ -61,16 +61,8 @@ function render(){
     if(key==='about') box.innerHTML+=`
       <img class="cover" style="margin-top:24px" src="dusk.svg" alt="落日下的群山与湖面">
       <h2>你好，我是 Renxi。</h2>
-      <p>我关注大模型在昇腾 NPU 上的运行表现。平时做模型评测、推理优化，也研究 Ascend C 算子开发。</p>
-      <p>我喜欢从一个具体问题开始。比如，为什么模型迟迟不出第一个字，一旦开始回答却很流畅？我会把请求经过的步骤画出来，再用时间线和数据找出等待发生在哪里。这个博客记录的就是这些探索。</p>
-      <h2>从哪里开始读</h2>
-      <p>我把模型评测的学习与实践整理成了<a href="#course">《模型评测项目系列课程——从入门到工程实战》</a>。全套共 18 章，每章都有讲义、中文视频和配套课件。</p>
-      <ul>
-        <li>想了解模型怎样生成回答，可以从<a href="#01">大模型推理基础</a>开始。</li>
-        <li>准备做压测，可以先看<a href="#07">性能指标与压测方法</a>。</li>
-        <li>想定位一次慢请求，可以跟着<a href="#15">Profiling 性能分析</a>读时间线。</li>
-      </ul>
-      <a class="more" href="https://github.com/hwrenxi">在 GitHub 上关注我</a>`
+      <p>我在这里分享用昇腾 NPU 跑大模型的经验，也记录模型评测和推理优化的学习笔记。</p>
+      <div class="links"><a href="#course">模型评测课程</a><a href="#works">我的作品</a><a href="https://github.com/hwrenxi">GitHub</a></div>`
     if(key==='tags'||key==='categories'){
       const match=(p,t)=>key==='tags'?tags(p).includes(t):p.dataset.category===t
       box.innerHTML+='<div class="links">'+groups[key].map(t=>`<a class="${filter===t?'active':''}" href="#${key}/${t}">${t} (${posts.filter(p=>match(p,t)).length})</a>`).join('')+'</div>'+list(posts.filter(p=>!filter||match(p,filter)))

@@ -3,6 +3,7 @@ const posts = [...document.querySelector('#posts').content.querySelectorAll('art
 const nav = document.querySelector('nav')
 const menu = {
   home:['首页','M3 11 12 3 21 11M5 10V21H10V14H14V21H19V10'],
+  works:['作品','M3 7H21V20H3ZM8 7V4H16V7M3 12H21M12 11V14'],
   course:['课程','M12 6Q7 2 2 5V20Q7 17 12 21Q17 17 22 20V5Q17 2 12 6V21'],
   archive:['归档','M3 4H21V9H3ZM5 9V21H19V9M10 13H14'],
   tags:['标签','M3 3H12L22 13 13 22 3 12ZM8 8h.1'],
@@ -83,6 +84,7 @@ function render(){
     }
   }
   window.scrollTo(0,0)
+  if(key==='works' && filter) document.getElementById(filter)?.scrollIntoView()
 }
 window.onhashchange=render
 render()

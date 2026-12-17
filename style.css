@@ -74,3 +74,10 @@ table{font-size:13px}
 @media(max-width:500px){nav svg{display:none}.lesson h1{font-size:20px}.lesson section{font-size:15px}}
 .resources button{padding:0;border:0;background:none;color:#185f9b;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit}
 .lesson h1{text-wrap:balance}
+
+.steps{display:flex;align-items:center;margin:24px 0;gap:6px;font-size:14px;text-align:center}
+.steps>*{flex:1;background:#e6f1fc;color:#174e83;padding:8px 2px;border-radius:5px}
+.steps>:nth-child(2){background:#fff0d9;color:#814800}
+.steps>:last-child{background:#e2f5ee;color:#115e47}
+.steps a:hover{text-decoration:underline}
+@media(max-width:500px){.steps{font-size:12px;gap:3px}}

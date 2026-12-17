@@ -23,6 +23,17 @@
 </aside>
 <div><main></main><footer>© 2026 Renxi</footer></div>
 <template id="posts">
+<article id="agentcore-light" data-category="工程实践" data-tags="Claude Code,Ubuntu,蓝牙,ESP32">
+<h1>给 Claude Code 接一盏桌面状态灯</h1>
+<p>不用切回终端，看一眼灯光就知道 Claude Code 的工作状态。我在 Ubuntu 24.04 上用 Python 和低功耗蓝牙接通了 AgentCore-Light v1。<a href="https://github.com/hwrenxi/agentcore-light-ubuntu-claude">在 GitHub 查看项目 ↗</a></p>
+<section>
+<h2>状态怎样变成灯光？</h2>
+<div class="steps"><span>Claude Code 状态</span><span>Python 蓝牙桥接</span><span>ESP32 灯效</span></div>
+<p>在我的 Ubuntu 环境中，浏览器蓝牙连接和 USB 串口写入都遇到了问题。最后我用 Python 的 <code>bleak</code> 库直连状态灯，由后台脚本定期读取本地服务的状态，再通过蓝牙发给 ESP32-C3。</p>
+<h2>分两步验证</h2>
+<p>先用 <code>agent_light_ble.py</code> 手动切换灯效，确认电脑能控制灯。再启动桥接服务，观察 Claude Code 的状态变化能否同步到桌面。这样就能把蓝牙连接问题和状态同步问题分开排查。</p>
+<p>仓库里整理了安装步骤、11 种状态的演示脚本和 9 个实际遇到的问题。<a href="https://github.com/hwrenxi/agentcore-light-ubuntu-claude/blob/main/SETUP_NOTES.md">阅读安装与排障笔记 »</a></p>
+</section></article>
 <article class="lesson" id="course" data-category="模型评测课程" data-tags="模型评测,昇腾"><h1>模型评测项目系列课程——从入门到工程实战</h1><p>6 个模块，18 章，约 106 分钟中文视频。跟着一条聊天请求，学习如何测量首词延迟、估算显存、定位性能瓶颈，并完成一次推理服务验收。</p><section><div class="resources"><a href="course/course.md" download>下载讲义</a><a href="#prompts">附录 · AI 绘图与视频风格提示词</a></div><h2>课程介绍</h2>
 <p><strong>一套服务每秒能输出四万多个词元，能否向三千名用户承诺，每人每秒都能收到十个以上的词元？</strong></p>
 <p>单看总吞吐还回答不了这个问题。还需要知道有多少人正在生成、最慢一路等了多久，以及服务器突然退出时，已经写到一半的回答能否继续。本课程从一条聊天请求讲起，最后用这三个问题评审一份真实需求下的部署方案。</p>
@@ -3866,6 +3877,8 @@ class DotDemo(Scene):
 <h2 id="bench">MindIE 推理部署与压测工具</h2>
 <p>面向昇腾 310P3 的推理服务，通过 SSH 管理部署，检查服务健康状态，再通过兼容接口发起压测。</p>
 <p>比较两组并发设置时，先固定模型、输入长度和输出长度。把总吞吐量和首个 token 的等待时间放在一起看，就能判断提高并发给用户带来了什么变化。<a href="#07">查看压测方法 »</a></p>
+<h2>桌面工具</h2>
+<p><a href="#agentcore-light">AgentCore-Light v1 · 在 Ubuntu 上用蓝牙同步 Claude Code 的工作状态 »</a></p>
 <h2>配套手算教程</h2>
 <p><a href="#attention">① Attention 如何分配权重</a><br><a href="#rope">② RoPE 如何表达相对位置</a><br><a href="#ppl">③ 困惑度如何衡量预测表现</a></p>
 </section></article>

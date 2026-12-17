@@ -118,7 +118,7 @@ function showProgress() {
   const last = read('lastLesson', '')
   const resume = lessons.includes(last) && !read('lesson:' + last, {}).done ? last : lessons.find(id => !read('lesson:' + id, {}).done)
   const target = resume ? resume + '.html' : 'course.html'
-  progress.textContent = '已学完 ' + done + ' / ' + lessons.length
+  progress.textContent = page === 'index' ? '' : '已学完 ' + done + ' / ' + lessons.length
   if (resume) {
     const action = document.createElement(page === 'index' ? 'span' : 'a')
     action.textContent = (last ? '继续学习' : '开始学习') + ' · 第 ' + Number(resume) + ' 章 →'

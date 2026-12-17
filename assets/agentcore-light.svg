@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 200">
+<defs>
+<pattern id="grid" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#264966" opacity=".14"/></pattern>
+<filter id="pen" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".044" numOctaves="3" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="3"/></filter>
+</defs>
+<rect width="500" height="200" fill="#ffead6"/><rect width="500" height="200" fill="url(#grid)"/>
+<g filter="url(#pen)" stroke="#173958" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="white" color="#ffa44f">
+<path d="M56 48h14m-7-7v14m353 86h12m-6-6v12M99 153h8m-4-4v8M392 42h10m-5-5v10" stroke="currentColor"/>
+<ellipse cx="250" cy="151" rx="68" ry="15" fill="#e1a172" stroke="none"/>
+<path d="M195 120v23c0 25 110 25 110 0v-23" fill="#28405f"/>
+<path d="M195 120V86a55 55 0 0 1 110 0v34c0 25-110 25-110 0Z" fill="currentColor"/>
+<path d="M209 88q0-26 23-38" stroke="white" stroke-width="8" fill="none"/>
+<path d="m151 94-24-2m39-38-22-17m192 16 21-16m-11 60 30-3" stroke-width="5"/>
+<path d="M305 142q63-5 61 19t66-1" fill="none"/><path d="m233 89 34 31V68l-34 31" fill="none"/></g></svg>

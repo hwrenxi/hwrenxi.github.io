@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 200">
+<defs>
+<pattern id="grid" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#264966" opacity=".14"/></pattern>
+<filter id="pen" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".044" numOctaves="3" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="3"/></filter>
+</defs>
+<rect width="500" height="200" fill="#e6effc"/><rect width="500" height="200" fill="url(#grid)"/>
+<g filter="url(#pen)" stroke="#173958" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="white" color="#5a9dfd">
+<path d="M56 48h14m-7-7v14m353 86h12m-6-6v12M99 153h8m-4-4v8M392 42h10m-5-5v10" stroke="currentColor"/>
+<path d="M125 144V36h245v108Z"/><path d="M110 144h276l-16 17H125Z" fill="currentColor"/>
+<path d="M150 123V56M150 123H345" fill="none"/>
+<path d="M168 107l36-23 36 13 38-32 31 16 30-24" stroke="currentColor" stroke-width="6" fill="none"/></g></svg>

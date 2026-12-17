@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if slug!='index' %}{{ title }} | {% endif %}Renxi 的技术博客</title>
+<meta name="description" content="{{ item.summary if item else '昇腾 NPU、大模型推理与自动化测试的实践笔记和系列课程。' }}">
+<link rel="icon" href="rx.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.theme||''}catch{}</script>
+<link rel="stylesheet" href="style.css">
+{% if slug=='search' %}<script defer src="search.js"></script>{% endif %}
+<script defer src="blog.js"></script>
+</head>
+<body data-page="{{ slug }}">
+{% macro heading(text, link, label='查看全部') %}
+<div class="heading"><h2>{{ text }}</h2><a href="{{ link }}.html">{{ label }} ↗</a></div>
+{% endmacro %}
+{% macro cards(group) %}
+<div class="grid">
+{% for p in group %}
+<a class="card" href="{{ p.id }}.html" data-category="{{ p.category }}">
+<img src="{{ p.cover }}" alt="">
+<div><small>{{ p.category }} <span>{{ '开源' if p.visibility=='public' else '项目介绍' }}</span></small>
+<h3>{{ p.short or p.title }}</h3><p>{{ p.summary }}</p>
+<div class="foot"><span>{{ p.tags[:3]|join(' / ') }}</span><time>{{ p.updated }}</time></div></div>
+</a>
+{% endfor %}
+</div>
+{% endmacro %}
+{% macro rows(group, field='updated') %}
+{% for p in group %}
+<a class="row" href="{{ p.id }}.html" data-category="{{ p.category }}" data-tags="{{ p.tags|tojson|forceescape }}">
+<time>{{ p[field] }}</time><strong>{{ p.title }}</strong><small>{{ p.category }}</small></a>
+{% endfor %}
+{% endmacro %}
+{% macro filters(values) %}
+<div class="filters"><button data-filter="">全部</button>{% for v in values|unique %}<button data-filter="{{ v }}">{{ v }}</button>{% endfor %}</div>
+{% endmacro %}
+<header><div class="wrap bar">
+<a class="logo" href="index.html"><img src="rx.svg" width="36" height="36" alt=""><span>Renxi{% if slug!='index' %}<small>记录所学，分享所思</small>{% endif %}</span></a>
+<nav>{% for id,label in nav.items() %}<a href="{{ id }}.html" {% if active==id %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+<div class="tools">
+<a href="search.html" aria-label="搜索" title="全文搜索"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></a>
+<button id="theme" aria-label="切换深浅色" title="切换深浅色"><svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 0111 3a9 9 0 1010 10Z"/></svg></button>
+<a href="https://github.com/hwrenxi" aria-label="GitHub 主页" title="GitHub"><svg viewBox="0 0 16 16" style="fill:currentColor;stroke:none"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.39v-1.49c-2.23.49-2.7-.95-2.7-.95-.36-.93-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.22.83 1.22.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.88.31-1.59.83-2.15-.08-.2-.36-1.02.08-2.12 0 0 .68-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.52.56.83 1.27.83 2.15 0 3.07-1.88 3.75-3.66 3.95.29.25.54.73.54 1.48v2.23c0 .22.15.47.55.39A8 8 0 0 0 8 0Z" id="github-mark"></path></svg></a>
+</div></div></header>
+<main class="wrap">
+{% if slug=='index' %}
+<section class="hero"><h1>Renxi 的技术博客</h1><p>记录所学，分享所思</p></section>
+{{ heading('精选作品','works','全部作品') }}
+{{ cards((projects|selectattr('featured')|list or projects)[:3]) }}
+{{ heading('系列课程','course','课程目录') }}
+<a class="course" href="course.html"><div><small>6 个模块　·　{{ chapters|length }} 章　·　约 106 分钟</small>
+<h2>模型评测项目系列课程</h2><span>从一次推理请求出发，学会压测、定位瓶颈和验收服务。</span>
+<div class="progress" data-chapters="{{ chapters|join(',') }}"></div></div><img src="assets/course.svg" alt=""></a>
+{{ heading('最新文章','posts') }}{{ rows(posts[:4]) }}
+{{ heading('近期更新','updates','更新日志') }}{{ rows(ordered[:5]) }}
+{% elif item %}
+<article>
+<a class="back" href="{{ active if slug!='course' else 'index' }}.html">← {{ nav[active] if slug!='course' else '首页' }}</a>
+<h1>{{ title }}</h1>
+<div class="meta"><time>{{ item.updated }}</time> · <a href="categories.html?filter={{ item.category|urlencode }}">{{ item.category }}</a>
+{% if item.repo %} · <a href="{{ item.repo }}">GitHub 源码 ↗</a>{% elif active=='works' %} · 项目介绍{% endif %}</div>
+{% if active=='works' %}<img class="illustration" src="{{ item.cover }}" alt="">{% endif %}
+{% if active=='course' %}
+{% if slug in chapters %}<video controls playsinline preload="metadata" src="course/{{ slug }}.mp4"></video>{% endif %}
+<div class="filters"><a href="course/{{ slug }}.md" download>下载讲义</a>
+{% if slug in chapters %}<a href="course/{{ slug }}.pptx" download>下载课件</a><button id="complete"></button>
+{% elif slug=='course' %}<a href="#chapters">章节目录</a><a href="prompts.html">附录 · AI 绘图与视频提示词</a>{% endif %}</div>
+{% if slug=='course' %}<div id="chapters"><div class="progress" data-chapters="{{ chapters|join(',') }}"></div>
+{% for id in chapters %}<a class="chapter" data-id="{{ id }}" href="{{ id }}.html">{{ items[id].title }}<small></small></a>{% endfor %}</div>{% endif %}
+{% endif %}
+<div id="reading"><button hidden>继续上次阅读</button><progress aria-label="阅读进度" value="0" max="1"></progress></div>
+<section>{{ item.body|safe }}</section>
+<div class="filters">{% for tag in item.tags %}<a href="tags.html?filter={{ tag|urlencode }}"># {{ tag }}</a>{% endfor %}</div>
+{% if active=='works' %}{{ heading('更多作品','works') }}{{ rows((projects|rejectattr('id','equalto',slug)|list)[:3]) }}{% endif %}
+</article>
+{% elif slug=='about' %}
+<article><h1>关于</h1><img class="cover" src="dusk.svg" alt="落日下的群山与湖面">{{ about|safe }}</article>
+{% else %}
+<h1>{{ '我的作品' if slug=='works' else title }}</h1>
+{% if slug=='works' %}
+{{ filters(projects|map(attribute='category')) }}{{ cards(projects) }}
+{% elif slug=='search' %}
+<input id="query" type="search" aria-label="搜索" placeholder="搜索作品、课程、文章或标签" autofocus>
+<p id="count" aria-live="polite"></p><div id="results"></div>
+{% else %}
+<div class="links"><a href="archive.html">归档</a><a href="categories.html">分类</a><a href="tags.html">标签</a><a href="updates.html">更新日志</a></div>
+{% if slug=='posts' %}{{ filters(posts|map(attribute='category')) }}{{ rows(posts) }}
+{% elif slug=='categories' %}{{ filters(ordered|map(attribute='category')) }}{{ rows(ordered) }}
+{% elif slug=='tags' %}{{ filters(ordered|map(attribute='tags')|sum(start=[])) }}{{ rows(ordered) }}
+{% elif slug=='archive' %}
+{% for group in ordered|groupby('year')|reverse %}<h2>{{ group.grouper }}</h2>{{ rows(group.list|sort(attribute='date',reverse=true),'date') }}{% endfor %}
+{% else %}{{ rows(ordered) }}{% endif %}
+{% endif %}
+{% endif %}
+</main>
+<footer class="wrap">© Renxi <a href="categories.html">分类</a><a href="tags.html">标签</a><a href="updates.html">更新日志</a><a href="https://github.com/hwrenxi/hwrenxi.github.io">本站源码 ↗</a></footer>
+</body></html>

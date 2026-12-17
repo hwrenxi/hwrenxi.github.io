@@ -55,3 +55,22 @@ h1{font-size:22px}
 table{font-size:13px}
 }
 @media(max-width:370px){nav svg{display:none}}
+
+/* 课程讲义 */
+.lesson section a{color:#185f9b;text-decoration:underline;text-underline-offset:3px}
+.lesson h2{color:#203249}
+.lesson video,.lesson img{display:block;max-width:100%;height:auto;margin:20px auto}
+.lesson video{width:100%;aspect-ratio:16/9;background:#152b44}
+.lesson .diagram{max-height:620px;cursor:zoom-in}
+.lesson pre,.scroll{overflow:auto}
+.lesson pre{padding:18px;background:#172e47;color:#f1f7ff;line-height:1.6;font-size:14px}
+.lesson pre code{padding:0;background:none}
+.lesson td,.lesson th{padding:9px;text-align:left;overflow-wrap:normal;min-width:5em}
+.lesson table{min-width:490px}
+.lesson td:first-child,.lesson th:first-child{min-width:3em}
+.lesson td img{min-width:180px}
+.lesson hr{margin:28px 0;border:0;border-top:1px solid #d5dbe2}
+.resources{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;font-size:14px}
+@media(max-width:500px){nav svg{display:none}.lesson h1{font-size:20px}.lesson section{font-size:15px}}
+.resources button{padding:0;border:0;background:none;color:#185f9b;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit}
+.lesson h1{text-wrap:balance}

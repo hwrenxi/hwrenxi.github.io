@@ -3,6 +3,7 @@ const posts = [...document.querySelector('#posts').content.querySelectorAll('art
 const nav = document.querySelector('nav')
 const menu = {
   home:['首页','M3 11 12 3 21 11M5 10V21H10V14H14V21H19V10'],
+  course:['课程','M12 6Q7 2 2 5V20Q7 17 12 21Q17 17 22 20V5Q17 2 12 6V21'],
   archive:['归档','M3 4H21V9H3ZM5 9V21H19V9M10 13H14'],
   tags:['标签','M3 3H12L22 13 13 22 3 12ZM8 8h.1'],
   categories:['分类','M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z'],
@@ -26,9 +27,17 @@ function display(post,full) {
   const h = p.querySelector('h1')
   if (!full) {
     h.innerHTML = `<a href="#${post.id}">${h.textContent}</a>`
-    p.querySelector('section').outerHTML = `<a class="more" href="#${post.id}">阅读全文 »</a>`
+    p.querySelector('section').outerHTML = `<a class="more" href="#${post.id}">${post.id==='course'?'查看课程目录':'阅读全文'} »</a>`
   } else {
-    p.innerHTML += '<div class="links">'+tags(post).map(t=>`<a href="#tags/${t}"># ${t}</a>`).join('')+'</div><a class="more" href="#home">返回首页</a>'
+    if (post.id==='course') {
+      p.querySelector(':scope > p').remove()
+      const contents=[...p.querySelectorAll('h2')].find(h=>h.textContent==='课程目录')
+      const jump=document.createElement('button')
+      jump.textContent='跳到章节目录'
+      jump.onclick=()=>contents.scrollIntoView()
+      p.querySelector('.resources').prepend(jump)
+    }
+    p.insertAdjacentHTML('beforeend','<div class="links">'+tags(post).map(t=>`<a href="#tags/${t}"># ${t}</a>`).join('')+'</div><a class="more" href="#home">返回首页</a>')
   }
   p.querySelector('h1').insertAdjacentHTML('afterend',`<div class="meta">${icon('M3 5H21V21H3ZM3 10H21M8 3V7M16 3V7')}发表于 2026-12-17 <i></i>${icon('M2 5H9L12 8H22V20H2Z')}分类于 <a href="#categories/${post.dataset.category}">${post.dataset.category}</a></div>`)
   main.append(p)
@@ -38,11 +47,11 @@ function render(){
   try {filter=decodeURIComponent(filter||'')} catch {filter=''}
   const post=posts.find(p=>p.id===key)
   if (!Object.hasOwn(menu,key)) key='home'
-  for(const a of nav.children) a.setAttribute('aria-current',a.hash==='#'+key?'page':'false')
+  for(const a of nav.children) a.setAttribute('aria-current',a.hash==='#'+(post?.matches('.lesson')?'course':key)?'page':'false')
   document.title=(post?.querySelector('h1').textContent || (key==='home'?'':menu[key][0]))+ (post||key!=='home'?' | ':'')+'Renxi 的技术博客'
   main.replaceChildren()
   if (post) display(post,true)
-  else if(key==='home') posts.forEach(p=>display(p,false))
+  else if(key==='home') posts.filter(p=>!p.matches('.lesson')||p.id==='course').forEach(p=>display(p,false))
   else {
     const box=document.createElement('article')
     main.append(box)

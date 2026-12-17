@@ -6,8 +6,8 @@
 <title>Renxi 的技术博客</title>
 <meta name="description" content="Renxi 的技术笔记，记录昇腾 NPU、推理优化与算子开发。">
 <link rel="icon" href="rx.svg">
-<link rel="stylesheet" href="style.css">
-<script defer src="blog.js"></script>
+<link rel="stylesheet" href="style.css?v=2">
+<script defer src="blog.js?v=2"></script>
 </head>
 <body>
 <aside>
@@ -23,6 +23,3835 @@
 </aside>
 <div><main></main><footer>© 2026 Renxi</footer></div>
 <template id="posts">
+<article class="lesson" id="course" data-category="模型评测课程" data-tags="模型评测,昇腾"><h1>模型评测项目系列课程——从入门到工程实战</h1><p>6 个模块，18 章，约 106 分钟中文视频。跟着一条聊天请求，学习如何测量首词延迟、估算显存、定位性能瓶颈，并完成一次推理服务验收。</p><section><div class="resources"><a href="course/course.md" download>下载讲义</a><a href="#prompts">附录 · AI 绘图与视频风格提示词</a></div><h2>课程介绍</h2>
+<p><strong>一套服务每秒能输出四万多个词元，能否向三千名用户承诺，每人每秒都能收到十个以上的词元？</strong></p>
+<p>单看总吞吐还回答不了这个问题。还需要知道有多少人正在生成、最慢一路等了多久，以及服务器突然退出时，已经写到一半的回答能否继续。本课程从一条聊天请求讲起，最后用这三个问题评审一份真实需求下的部署方案。</p>
+<p>本课程面向刚加入模型评测项目的同事，以及需要部署、测试和调优昇腾推理服务的工程师。主要环境为昇腾 NPU 和 vLLM-Ascend，重点学习推理服务的性能与可靠性评测，同时检查输出质量。会使用基本命令行、能读懂简单的 Python 和 JSON 示例即可开始。</p>
+<p><strong>6 个模块，18 章，视频合计约 106 分钟。</strong> 每章包含一份图文讲义、一份带讲师备注的 PPT 和一段中文配音字幕动画。视频时长不含练习和讨论。</p>
+<h2>学习路线</h2>
+<p><a href="course/diagram1.png"><img loading="lazy" class="diagram" src="course/diagram1.png" alt="模型评测项目系列课程——从入门到工程实战流程图，点击放大"></a></p>
+<ul>
+<li><strong>第一次接触推理服务</strong>　从<a href="#01">第 1 章讲义</a>开始。先看动画，画出请求路径，再做离线练习。没有设备也能完成指标计算和故障案例分析。</li>
+<li><strong>已有可用的测试服务</strong>　从<a href="#05">第 5 章</a>确认接口，按<a href="#07">第 7 章</a>建立基线。每次只改一个条件，保留原始请求和结果。</li>
+<li><strong>准备方案评审</strong>　先读<a href="#18">第 18 章任务书</a>，再回看第 7、8、13、14、15 章，分别核对统计口径、缓存、切分、通信和时间线。</li>
+</ul>
+<h2>课程目录</h2>
+<p>点击章名打开讲义。演示和视频可以分别打开。单独分享本介绍时仍可阅读完整目录，使用本地跳转需保留课程目录结构。</p>
+<h3>基础认知（01–02）</h3>
+<p>画出从发出消息到屏幕显示回答的全过程。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>章</th>
+<th>讲义</th>
+<th>学完可以做什么</th>
+<th>演示</th>
+<th>动画</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>01</td>
+<td><a href="#01">大模型推理基础</a></td>
+<td>画出一条回答的时间线，解释首词与后续词元为何分开计时。</td>
+<td><a href="course/01.pptx">PPT</a></td>
+<td><a href="course/01.mp4">05:09</a></td>
+</tr>
+<tr>
+<td>02</td>
+<td><a href="#02">vLLM-Ascend 整体架构</a></td>
+<td>沿服务入口、引擎和设备定位请求，标出仍缺少的证据。</td>
+<td><a href="course/02.pptx">PPT</a></td>
+<td><a href="course/02.mp4">05:15</a></td>
+</tr>
+</tbody></table></div>
+<h3>模型部署（03–06）</h3>
+<p>保存一份可复用的环境清单和一条通过验证的请求。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>章</th>
+<th>讲义</th>
+<th>学完可以做什么</th>
+<th>演示</th>
+<th>动画</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>03</td>
+<td><a href="#03">Ascend 环境变量</a></td>
+<td>根据可见列表找出实际用卡，检查环境变量是否传到服务进程。</td>
+<td><a href="course/03.pptx">PPT</a></td>
+<td><a href="course/03.mp4">06:15</a></td>
+</tr>
+<tr>
+<td>04</td>
+<td><a href="#04">量化与权重加载</a></td>
+<td>读懂权重与精度配置，估算加载所需空间，设计质量对照。</td>
+<td><a href="course/04.pptx">PPT</a></td>
+<td><a href="course/04.mp4">06:13</a></td>
+</tr>
+<tr>
+<td>05</td>
+<td><a href="#05">服务与协议</a></td>
+<td>用最小聊天请求验证服务，区分模型名、协议和流式返回问题。</td>
+<td><a href="course/05.pptx">PPT</a></td>
+<td><a href="course/05.mp4">06:16</a></td>
+</tr>
+<tr>
+<td>06</td>
+<td><a href="#06">多模态模型部署</a></td>
+<td>拆分图片处理与生成耗时，比较分辨率对延迟和质量的影响。</td>
+<td><a href="course/06.pptx">PPT</a></td>
+<td><a href="course/06.mp4">06:18</a></td>
+</tr>
+</tbody></table></div>
+<h3>性能基础（07–09）</h3>
+<p>交付包含服务配置、请求分布、质量和延迟的基线表。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>章</th>
+<th>讲义</th>
+<th>学完可以做什么</th>
+<th>演示</th>
+<th>动画</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>07</td>
+<td><a href="#07">性能指标与压测方法</a></td>
+<td>从逐条请求复算 TTFT、TPOT 与吞吐，选择满足门槛的配置。</td>
+<td><a href="course/07.pptx">PPT</a></td>
+<td><a href="course/07.mp4">05:09</a></td>
+</tr>
+<tr>
+<td>08</td>
+<td><a href="#08">KV Cache 与显存</a></td>
+<td>根据缓存块和上下文预算估算可容纳的请求数。</td>
+<td><a href="course/08.pptx">PPT</a></td>
+<td><a href="course/08.mp4">06:04</a></td>
+</tr>
+<tr>
+<td>09</td>
+<td><a href="#09">批处理调度</a></td>
+<td>为长短请求安排一轮计算，观察队列与尾延迟。</td>
+<td><a href="course/09.pptx">PPT</a></td>
+<td><a href="course/09.mp4">06:06</a></td>
+</tr>
+</tbody></table></div>
+<h3>推理优化（10–12）</h3>
+<p>用对照实验说明要保留哪项优化，以及它在哪些负载下有用。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>章</th>
+<th>讲义</th>
+<th>学完可以做什么</th>
+<th>演示</th>
+<th>动画</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>10</td>
+<td><a href="#10">前缀缓存</a></td>
+<td>找出能复用的共同前缀，用冷、热请求验证收益。</td>
+<td><a href="course/10.pptx">PPT</a></td>
+<td><a href="course/10.mp4">06:04</a></td>
+</tr>
+<tr>
+<td>11</td>
+<td><a href="#11">图模式与编译</a></td>
+<td>判断哪些输入可以重放，区分首次捕获成本与稳态收益。</td>
+<td><a href="course/11.pptx">PPT</a></td>
+<td><a href="course/11.mp4">06:28</a></td>
+</tr>
+<tr>
+<td>12</td>
+<td><a href="#12">投机解码</a></td>
+<td>用一轮耗时和实际接受的词元数判断加速是否划算。</td>
+<td><a href="course/12.pptx">PPT</a></td>
+<td><a href="course/12.mp4">06:00</a></td>
+</tr>
+</tbody></table></div>
+<h3>分布式推理（13–14）</h3>
+<p>标出每台设备的角色、通信边界与缓存交接路径。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>章</th>
+<th>讲义</th>
+<th>学完可以做什么</th>
+<th>演示</th>
+<th>动画</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>13</td>
+<td><a href="#13">并行策略</a></td>
+<td>比较 TP、PP、DP 和 EP，画出八张卡的切分草图。</td>
+<td><a href="course/13.pptx">PPT</a></td>
+<td><a href="course/13.mp4">06:05</a></td>
+</tr>
+<tr>
+<td>14</td>
+<td><a href="#14">PD 分离</a></td>
+<td>追踪预填充和解码间的缓存交接，估计传输代价。</td>
+<td><a href="course/14.pptx">PPT</a></td>
+<td><a href="course/14.mp4">06:11</a></td>
+</tr>
+</tbody></table></div>
+<h3>高阶调优与实战（15–18）</h3>
+<p>从一段时间线找出瓶颈，形成可复查的容量与故障验收报告。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>章</th>
+<th>讲义</th>
+<th>学完可以做什么</th>
+<th>演示</th>
+<th>动画</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>15</td>
+<td><a href="#15">Profiling 性能分析</a></td>
+<td>读懂计算和通信时间线，算出局部优化对整轮的影响。</td>
+<td><a href="course/15.pptx">PPT</a></td>
+<td><a href="course/15.mp4">05:04</a></td>
+</tr>
+<tr>
+<td>16</td>
+<td><a href="#16">算子级优化</a></td>
+<td>从采集证据选择候选算子，用同一批请求验证改动。</td>
+<td><a href="course/16.pptx">PPT</a></td>
+<td><a href="course/16.mp4">06:05</a></td>
+</tr>
+<tr>
+<td>17</td>
+<td><a href="#17">常见故障与问题定位</a></td>
+<td>从最早异常构造最小复现，提交可供同事回归的故障单。</td>
+<td><a href="course/17.pptx">PPT</a></td>
+<td><a href="course/17.mp4">05:19</a></td>
+</tr>
+<tr>
+<td>18</td>
+<td><a href="#18">客户场景综合实战</a></td>
+<td>为 3,000 路并发设计部署方案，定义单机故障验收方法。</td>
+<td><a href="course/18.pptx">PPT</a></td>
+<td><a href="course/18.mp4">05:24</a></td>
+</tr>
+</tbody></table></div>
+<h2>结课任务</h2>
+<p>你有不超过 20 台 Atlas 800I A2。典型请求输入 500～1,000 个词元，输出约 1,000 个词元。客户要求峰值 3,000 路同时生成，每路输出速度严格大于 10 tokens/s。单台服务器退出后仍需达标，整组退出允许降级。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>交付物</th>
+<th>评审时需要回答</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>设备清单与拓扑图</td>
+<td>每个实例用了几台机器？任意一台退出会影响哪些请求？</td>
+</tr>
+<tr>
+<td>压测记录与计算表</td>
+<td>首词和后续词元怎样计时？最慢一路是否达标？</td>
+</tr>
+<tr>
+<td>优化前后对照</td>
+<td>相同负载下，质量、延迟、吞吐和失败率分别如何变化？</td>
+</tr>
+<tr>
+<td>故障验收报告</td>
+<td>切换期间最低并发是多少？在途请求有无断流、丢失或重复？</td>
+</tr>
+</tbody></table></div>
+<p>没有真机时，使用讲义中的给定数据完成纸面设计，将未验证项标为“待测”。上机时在获准的测试环境中复核版本与部署参数，以逐请求记录支持最终结论。</p>
+</section></article>
+<article class="lesson" id="01" data-category="模型评测课程" data-tags="模型评测,昇腾"><h1>第 1 章　大模型推理基础</h1><section><div class="resources"><a href="#course">课程目录</a><a href="course/01.md" download>下载讲义</a></div><p><a href="course/01.mp4">▶ 中文动画 · 05:09</a>　·　<a href="course/01.pptx">课堂 PPT 与讲师备注</a></p><video controls playsinline preload="metadata" src="course/01.mp4"></video>
+<p><strong>为什么第一个字要等，后面却能连续出现？</strong>　记录两次输入增加了多少词元，解释增量从哪里来。</p>
+<p><a href="course/diagram2.png"><img loading="lazy" class="diagram" src="course/diagram2.png" alt="第 1 章　大模型推理基础流程图，点击放大"></a></p>
+<blockquote>
+<p>图示与算例用于教学。示例数据不代表特定硬件的实测结果。 工具与字段以当前安装版本为准。</p>
+</blockquote>
+<h2>跟着动画看原理</h2>
+<h3>00:00　一条消息怎样变成回答</h3>
+<p><strong>先观察首字，再观察后续生成间隔</strong></p>
+<p>在聊天框里输入，帮我把这段会议记录整理成三条待办。按下发送，屏幕先安静了一会儿，接着，几行字慢慢出现。</p>
+<p>这两段时间里，模型在做同一件事吗？先把这段体验画在纸上。起点是发送，第二个点是第一次看见内容，最后一个点是回答结束。</p>
+<p>我们会沿着这三个点，拆开一次推理。</p>
+<h3>00:27　模型实际读到了什么</h3>
+<p><strong>实际输入还包含模板和历史消息</strong></p>
+<p>假如你只发了四个字，模型的输入就只有四个单位吗？把一场对话打印出来，你会看到用户的问题，助手之前的回答，有时还有系统指令。</p>
+<p>聊天模板按照约定把这些角色和内容排好。分词器再把文本转成一串数字，每个编号对应词表里的一个词元。</p>
+<p>同一句话换一个分词器，切分结果可能不同。所以做容量评测，要记录实际输入的词元数。</p>
+<h3>00:59　模型怎样理解上下文</h3>
+<p><strong>同一个词在不同上下文中可以有不同含义</strong></p>
+<p>读这两句话。苹果落在地上。苹果发布了新品。看到苹果这个词，我们需要联系后文，才能判断整句话在讲什么。</p>
+<p>在常见的自回归模型里，当前位置可以参考自己和之前的位置。比如读到新品时，模型可以联系之前的苹果。</p>
+<p>注意力机制会为不同位置分配不同权重。经过多层计算，最后一个位置就带上了可以用来预测下文的上下文信息。</p>
+<h3>01:32　为什么第一段叫预填充</h3>
+<p><strong>预填充把已知上下文转成可复用的状态</strong></p>
+<p>想象一份有八百个词元的文档。收到请求时，这八百个位置都已知。模型可以在遵守因果关系的前提下，把多个位置放在一起计算。这个阶段叫预填充。</p>
+<p>它会留下后续生成需要的中间结果。最后一个输入位置还会给出下一词元的候选分数。</p>
+<p>服务可以把长输入分成几轮处理，所以一次预填充并不保证只占一轮调度。</p>
+<h3>02:02　第一个词怎样选出来</h3>
+<p><strong>固定采样条件才能公平比较两次输出</strong></p>
+<p>假设开头是明天上午，接下来，开会、出发和休息都是可能的候选。模型给每个候选一个分数，程序再按生成设置选出一个词元。</p>
+<p>选择得分最高的候选，和按概率随机抽取，可能产生不同的答案。</p>
+<p>评测时如果一边改了采样方式，一边又换了模型，就很难解释差异。先保留一份完全相同的请求，再改变一个条件。</p>
+<h3>02:32　解码为什么需要循环</h3>
+<p><strong>常规单步解码依赖上一步的结果</strong></p>
+<p>假设第一步选择开，接下来模型才知道，需要在明天上午开的基础上继续预测。这个依赖，让普通解码一轮接着一轮进行。</p>
+<p>请在纸上画三个输出格子。首个格子来自对提示词的处理，第二个格子要用到第一个，第三个又依赖第二个。</p>
+<p>所以三个输出之间只有两个间隔。稍后计算每个后续词元的耗时时，这个细节很重要。</p>
+<h3>03:03　缓存到底省了什么</h3>
+<p><strong>缓存复用历史键和值，仍需计算新位置</strong></p>
+<p>如果每次生成一个词，都把整篇会议记录重新算一遍，将会重复很多工作。常见做法是保存历史位置的键和值，工程师把它叫做键值缓存。</p>
+<p>生成下一个词时，可以读取这些历史信息，再补上新位置的结果。想象在笔记末尾续写一行。</p>
+<p>笔记越长，占用的空间通常也越大。显存还能放下多少这样的笔记，就会影响服务能同时接多少请求。</p>
+<h3>03:35　专家模型怎样分配计算</h3>
+<p><strong>专家是模型内部的计算模块</strong></p>
+<p>有些模型在部分层里放了多组前馈网络，称为专家。路由器根据当前词元的表示，给候选专家打分，再选出一部分参与计算。</p>
+<p>假设有八个可选专家，每个词元选两个。两个词元可以走向不同的专家，最后把各自的结果汇总。</p>
+<p>当专家分布在不同设备上，数据移动和负载不均都会影响速度。只看专家总数，还不能判断快慢。</p>
+<h3>04:06　首字慢和输出慢怎样区分</h3>
+<p><strong>首词后两秒输出二十个词元，平均每个一百毫秒</strong></p>
+<p>现在做一个小实验。发送请求一秒后收到首个词元，三秒时收到最后一个，总共输出二十一个词元。</p>
+<p>首个词元之前等了一秒。后面的二十个间隔合计两秒，平均每个间隔就是一百毫秒。</p>
+<p>如果把全过程的三秒除以二十一个，就把前面的等待也算了进去。两个数字都可以计算，但回答的问题不同。</p>
+<h3>04:35　怎样做第一组对照实验</h3>
+<p><strong>记录真实长度、首词到达和完成时间</strong></p>
+<p>拿同一份材料做两个版本，一份只有摘要，另一份保留全文。保持生成设置和并发数相同，预热后交替发送，记录实际长度。</p>
+<p>如果长文的首词明显变慢，先检查排队和预填充。如果两组后续词元都很慢，再看每轮执行用了多长时间。</p>
+<p>最后试着向同事解释，为什么一个回答需要分别记录首词和末词。讲清这两段时间，你就有了追踪一条请求的起点。</p>
+<h2>把一次回答画成时间线</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>客户端事件</th>
+<th align="right">时刻</th>
+<th>能说明什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>发出问题</td>
+<td align="right">0 ms</td>
+<td>开始计时</td>
+</tr>
+<tr>
+<td>收到第一个词元</td>
+<td align="right">800 ms</td>
+<td>首词等待包含网络、排队、输入处理和执行等开销</td>
+</tr>
+<tr>
+<td>收到第二、三个词元</td>
+<td align="right">870、1,000 ms</td>
+<td>两个间隔分别为 70 和 130 ms</td>
+</tr>
+<tr>
+<td>收到最后一个词元</td>
+<td align="right">1,100 ms</td>
+<td>第三个间隔为 100 ms</td>
+</tr>
+</tbody></table></div>
+<p><strong>三个容易混淆的对象</strong>　模型权重来自训练，本次会话输入来自聊天模板和消息，KV Cache 保存先前位置的键和值。新请求能否复用已有的缓存，取决于内容和服务配置。</p>
+<p>Transformer 中的注意力层用查询与键计算相关性，再加权汇总值。常规因果注意力限制当前位置读取未来信息。前馈层进一步变换表示，部分模型在这里使用专家混合（MoE）。最后，模型根据输出分数和采样规则选择词元。</p>
+<p><strong>动手验证</strong>　把下面四个时间替换为自己记录的到达时刻。例子假定每次收到一个词元。若前端将多个词元合并发送，应从引擎或评测工具获取实际词元数。</p>
+<pre><code class="language-python">arrival_ms = [800, 870, 1000, 1100]
+gaps = [b - a for a, b in zip(arrival_ms, arrival_ms[1:])]
+print(gaps, sum(gaps) / len(gaps))
+</code></pre>
+<h2>离线练习</h2>
+<h3>四个输出之间有几个间隔？</h3>
+<p>请求在 0 秒发出，第一个词元在 0.8 秒到达。共输出 4 个词元，最后一个在 1.1 秒到达。后续平均每个词元用时多少？</p>
+<p><strong>参考答案</strong>　0.3 秒 ÷ 3 = 0.1 秒，即 100 毫秒。若把 1.1 秒直接除以 4，就混入了首词前的等待。</p>
+<h2>课后验证</h2>
+<ul>
+<li><input disabled="" type="checkbox"> 用同一分词器比较一轮与两轮对话的实际输入长度。</li>
+<li><input disabled="" type="checkbox"> 分别标出系统指令、历史回答和本次问题。</li>
+<li><input disabled="" type="checkbox"> 记录两次输入增加了多少词元，解释增量从哪里来。</li>
+</ul>
+<h2>官方资料</h2>
+<p><a href="https://huggingface.co/docs/transformers/en/cache_explanation">Transformers 键值缓存原理</a></p>
+<hr>
+<p><a href="#course">课程介绍与目录</a>　·　<a href="#02">下一章 02 vLLM-Ascend 整体架构</a></p>
+</section></article>
+<article class="lesson" id="02" data-category="模型评测课程" data-tags="模型评测,昇腾"><h1>第 2 章　vLLM-Ascend 整体架构</h1><section><div class="resources"><a href="#course">课程目录</a><a href="course/02.md" download>下载讲义</a></div><p><a href="course/02.mp4">▶ 中文动画 · 05:15</a>　·　<a href="course/02.pptx">课堂 PPT 与讲师备注</a></p><video controls playsinline preload="metadata" src="course/02.mp4"></video>
+<p><strong>请求已经到达，为什么设备还没开始计算？</strong>　沿时间轴标记证据缺口，对缺失的时间点提出补采办法。</p>
+<p><a href="course/diagram3.png"><img loading="lazy" class="diagram" src="course/diagram3.png" alt="第 2 章　vLLM-Ascend 整体架构流程图，点击放大"></a></p>
+<blockquote>
+<p>图示与算例用于教学。示例数据不代表特定硬件的实测结果。 工具与字段以当前安装版本为准。</p>
+</blockquote>
+<h2>跟着动画看原理</h2>
+<h3>00:00　追踪一条请求</h3>
+<p><strong>用请求标识串起各层记录</strong></p>
+<p>网页上一直转圈，设备监控里算力占用却很低。这时候先别急着换模型。想象你在外卖平台查订单，需要先知道商家收到没有，接着看是否开始制作，最后看谁在配送。</p>
+<p>推理请求也可以这样追踪。给测试请求分配一个可以识别的编号，沿着它留下的记录，找出最后一个确定成功的步骤。</p>
+<h3>00:27　服务入口做什么</h3>
+<p><strong>API Server 负责接收请求并准备模型输入</strong></p>
+<p>客户端发来的是一段带有角色和内容的消息。服务入口需要识别要调用哪个模型，检查请求字段，再根据模型约定组织输入。</p>
+<p>如果模型名字拼错，服务可能在这里就返回错误。此时设备上的算子还没有机会执行。</p>
+<p>所以验证部署时，先列出服务实际公布的模型名称，再发送一个最短的问题。把这条成功的请求保存下来，后面排查时还会用到。</p>
+<h3>00:59　谁负责推进推理</h3>
+<p><strong>EngineCore 协调调度、执行和状态更新</strong></p>
+<p>消息准备完成后，请求需要进入引擎。在这里，我们按常见的 V 一引擎架构，理解几个逻辑角色。</p>
+<p>引擎核心不断循环。先确定这轮需要处理的工作，再交给执行侧。结果回来以后，更新哪些请求完成，哪些还要继续。</p>
+<p>你可以把它理解成一本不断更新的工作清单。同一个长回答会在这本清单里出现很多轮。</p>
+<h3>01:29　排队时在等什么</h3>
+<p><strong>Scheduler 同时考虑序列和词元预算</strong></p>
+<p>现在有两条请求。一条是刚进来的长文章，另一条已经生成了一半。它们能一起算吗？</p>
+<p>调度器会看这一轮还有多少计算预算，能安排多少条序列，以及缓存是否有空间。长文章可能只处理其中一段，下一轮再继续。</p>
+<p>因此请求已经到达，和请求已经参加本轮计算，是两个不同的事件。诊断首字延迟时，要把这两个时间点分开。</p>
+<h3>02:01　工作怎样分到设备</h3>
+<p><strong>执行器协调参与同一次计算的工作进程</strong></p>
+<p>如果模型分布在多张卡上，一份计划需要相关的工作进程一起执行。执行器负责协调这些进程。每个工作进程管理相应设备上的执行环境和资源。</p>
+<p>打个比方，多人要共同完成一张表，每个人只填其中一列。只要有一个人没有准备好，整张表就可能迟迟交不上来。</p>
+<p>所以多卡异常时，既要找最早报错的进程，也要检查其他进程是在计算还是在等待。</p>
+<h3>02:35　谁把计划变成张量</h3>
+<p><strong>Model Runner 准备本轮输入并驱动模型</strong></p>
+<p>计划里写着哪些序列要继续，每条序列处理多少个位置。模型运行器要把这些信息整理成设备能使用的输入。</p>
+<p>例如，同一个词元在第一位和第一百位，位置信息就不同。访问已有缓存时，也需要找到对应的存储位置。</p>
+<p>准备好本轮所需的张量和元数据，才能驱动模型计算。看到设备前面有空隙，别忘了检查准备输入的这段时间。</p>
+<h3>03:06　昇腾适配层在哪里</h3>
+<p><strong>vLLM-Ascend 提供昇腾平台适配</strong></p>
+<p>上层框架需要安排请求，底层还需要在具体硬件上执行。昇腾适配插件提供面向昇腾设备的运行器、算子等实现。底层运行时负责把任务送到设备。</p>
+<p>例如，一次注意力计算，涉及读取缓存、执行计算和写入结果。实际走哪条实现路径，取决于模型、版本和配置。</p>
+<p>查问题前，请把框架、适配插件、驱动和运行时的版本一起记下来。</p>
+<h3>03:39　结果怎样回到屏幕</h3>
+<p><strong>设备完成与用户看到内容之间还有返回路径</strong></p>
+<p>设备算出结果以后，服务还要更新请求状态，把新的词元转回文本，并按接口约定发送。客户端收到数据，还要解析和显示。</p>
+<p>一次网络事件可能装着多个词元，也可能只有角色信息。把网络事件个数当成输出词元数，统计就会失真。</p>
+<p>如果服务日志已经显示生成完成，网页仍然没有文字，就要检查代理缓冲和前端读取方式。</p>
+<h3>04:10　把等待拆到具体位置</h3>
+<p><strong>先对齐事件含义，再比较时间戳</strong></p>
+<p>用一组教学数字练习。请求在零毫秒进入服务，一百毫秒第一次得到调度，一百六十毫秒完成首轮执行，两百毫秒才发出第一段文字。</p>
+<p>从进入服务到首次调度，一共一百毫秒。调度到首轮完成是六十毫秒。最后还有四十毫秒。</p>
+<p>这里最长的一段在调度之前。继续检查输入处理和排队，别把这一百毫秒全部归到设备上。</p>
+<h3>04:41　一次可复查的定位</h3>
+<p><strong>跨主机时间戳需要先校时</strong></p>
+<p>请画出服务入口、引擎、工作进程和客户端四条线。在每条线上标出你能找到的事件。缺少哪个时间点，就先记作未知。</p>
+<p>如果事件来自不同机器，必须检查时钟是否对齐。跨机器相减出现负数，首先要怀疑时间基准。</p>
+<p>现在再回到开头的问题。网页转圈时，只要能说出请求最后到了哪里，以及下一步要找哪条记录，你就能把排查范围缩小一大截。</p>
+<h2>沿 vLLM V1 请求路径定位证据</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>角色</th>
+<th>首先要回答的问题</th>
+<th>对照材料</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>API Server</td>
+<td>请求格式、模型名和聊天模板是否匹配</td>
+<td>入口状态码、请求 ID、模板处理结果</td>
+</tr>
+<tr>
+<td>EngineCore / Scheduler</td>
+<td>请求何时进入等待队列，何时首次得到预算</td>
+<td>排队指标、调度事件、可用缓存</td>
+</tr>
+<tr>
+<td>Executor / Worker</td>
+<td>相关进程是否都在执行同一轮任务</td>
+<td>进程号、rank、设备映射</td>
+</tr>
+<tr>
+<td>Model Runner</td>
+<td>输入张量、位置和缓存映射是否准备好</td>
+<td>输入形状、执行路径、框架事件</td>
+</tr>
+<tr>
+<td>vLLM-Ascend 与 CANN</td>
+<td>设备上的计算和通信何时完成</td>
+<td>运行时与设备时间线</td>
+</tr>
+<tr>
+<td>流式客户端</td>
+<td>首段有效内容何时可见</td>
+<td>原始事件、代理记录、渲染时间</td>
+</tr>
+</tbody></table></div>
+<p>这是逻辑职责示意，实际进程数和调用栈随版本、并行策略而变。请求 ID 用于关联业务日志，设备事件通常还要通过时间段、进程和关联标识匹配。批处理中的同一次设备执行可以服务多条请求。</p>
+<p><strong>反例</strong>　若服务端在 210 ms 已经发出首段内容，客户端在 650 ms 才显示，两个时钟已同步，差值为 440 ms。先比较直连和经过代理的流式返回，再检查客户端缓冲。这个差值无法单独证明哪一层出现故障。</p>
+<h2>离线练习</h2>
+<h3>首词之前，时间花在了哪里？</h3>
+<p>服务收件 0 ms，首次调度 120 ms。首轮执行结束 170 ms，首段内容发出 210 ms。应该先检查哪个环节？</p>
+<p><strong>参考答案</strong>　三段耗时依次为 120、50、40 毫秒。先拆分输入准备与排队。现有记录还不能区分两者。</p>
+<h2>课后验证</h2>
+<ul>
+<li><input disabled="" type="checkbox"> 给一条短请求分配标识，寻找入口和引擎中的对应记录。</li>
+<li><input disabled="" type="checkbox"> 在同一时钟上标出收件、入队、调度、执行完成、发出事件。</li>
+<li><input disabled="" type="checkbox"> 沿时间轴标记证据缺口，对缺失的时间点提出补采办法。</li>
+</ul>
+<h2>官方资料</h2>
+<p><a href="https://docs.vllm.ai/en/latest/design/arch_overview/">vLLM 架构说明</a></p>
+<hr>
+<p><a href="#01">上一章 01 大模型推理基础</a>　·　<a href="#course">课程介绍与目录</a>　·　<a href="#03">下一章 03 Ascend 环境变量</a></p>
+</section></article>
+<article class="lesson" id="03" data-category="模型评测课程" data-tags="模型评测,昇腾"><h1>第 3 章　Ascend 环境变量</h1><section><div class="resources"><a href="#course">课程目录</a><a href="course/03.md" download>下载讲义</a></div><p><a href="course/03.mp4">▶ 中文动画 · 06:15</a>　·　<a href="course/03.pptx">课堂 PPT 与讲师备注</a></p><video controls playsinline preload="metadata" src="course/03.mp4"></video>
+<p><strong>终端里能看到四张卡，服务为什么只看到两张？</strong>　区分设备编号、逻辑下标和变量作用域。</p>
+<p><a href="course/diagram4.png"><img loading="lazy" class="diagram" src="course/diagram4.png" alt="第 3 章　Ascend 环境变量流程图，点击放大"></a></p>
+<p><strong>宿主机</strong>提供物理设备，<strong>容器</strong>只拿到获配资源，<strong>进程</strong>再在可见范围内选择。<strong>逻辑下标</strong>从 0 开始。CANN 是昇腾计算软件栈，HCCL 是集合通信库。</p>
+<blockquote>
+<p>[!note] 课堂约定
+图示、耗时、容量和请求分布均为教学示例，未在 910C 上实测。参考文档使用 vLLM latest 和 Ascend main，参数、默认值和模型支持以实际安装版本为准。</p>
+</blockquote>
+<h2>跟着动画看原理</h2>
+<h3>00:00　环境变量在哪里生效？</h3>
+<p><strong>变量在进程启动时传递，先确认服务从哪里启动</strong></p>
+<p>打开终端，设置一个环境变量，然后发现已经运行的服务一点变化都没有。这是为什么？可以把环境想成启动时交给进程的一份说明书。父进程启动子进程时，通常会把已经导出的变量一起传过去。</p>
+<p>在另一个窗口里临时改值，不会自动更新原来那份说明书。所以排查第一步，是弄清楚到底谁启动了服务，服务在哪个环境里运行。</p>
+<h3>00:31　设备可见性有哪几层？</h3>
+<p><strong>容器能访问的设备构成上限，进程还可以进一步缩小范围</strong></p>
+<p>想象宿主机上有八张卡，平台只给这个容器分配了四张。进入容器后，程序又设置了一个只显示两张卡的变量。这时候模型服务真正能选的，就只剩这两张。</p>
+<p>在宿主机看到八张设备，并不能证明容器和进程也能用八张。先确认平台给了哪些设备，再在运行服务的同一个环境里核对清单和启动参数。</p>
+<blockquote>
+<p><strong>板书要点</strong>　宿主机有 8 张，容器获配 4 张，进程只保留 2 张，最终可用范围受最窄一层限制。</p>
+</blockquote>
+<h3>01:00　先学会读可见列表</h3>
+<p><strong>ASCEND_RT_VISIBLE_DEVICES=4,5,6,7</strong></p>
+<p>把屏幕上的可见列表写下来，四、五、六、七。对于支持这个映射规则的命令行版本，列表里第一个位置从零开始数。所以逻辑下标零对应设备四，下标一对应设备五，下标二对应设备六，下标三对应设备七。</p>
+<p>读日志时看到一，先确认它指的是逻辑下标、工作进程编号，还是设备编号。这几个数字恰好相同的情况，最容易让人建立错误直觉。</p>
+<blockquote>
+<p><strong>板书要点</strong>　下标从 0 开始。区分工作进程编号、可见列表下标和实际设备编号。</p>
+</blockquote>
+<h3>01:34　为什么选卡会越界？</h3>
+<p><strong>支持 --device-ids 的版本中，已限制可见集时按列表索引选择</strong></p>
+<p>假设我们先限制只看设备一和三，然后又把一和三写进了设备选择参数。列表只有两个位置，合法下标是零和一。第二次指定的三已经越界了。</p>
+<p>刚开始学习时，建议先只用可见列表限制范围，让框架按需要分配。如果必须再指定设备顺序，就对照当前版本的选卡文档，把列表下标和实际设备一一写清楚。</p>
+<h3>02:05　怎样避免变量影响下一次实验？</h3>
+<p><strong>VAR=value command 只为这条命令提供该值</strong></p>
+<p>做临时实验，可以把变量赋值直接写在启动命令前面。这样，设置只传给这条命令和它后续启动的子进程。如果用了导出命令，同一个终端接下来启动的程序也可能继承这个值。</p>
+<p>为了避免第二次实验带着第一次的设置，先记录原来的值，结束后按原样恢复。服务管理器和容器还有各自的环境入口，要分开检查。</p>
+<h3>02:34　工具包路径和通信库怎么查？</h3>
+<p><strong>ASCEND_HOME_PATH 指向工具包，HCCL_SO_PATH 可指定通信库</strong></p>
+<p>如果日志说找不到工具包，先看昇腾工具包的主目录配置，检查目标位置是否真实存在。如果单卡能起来，多卡却报通信库找不到，再看通信库路径和运行时的动态库搜索环境。</p>
+<p>在机器上同时装过几个版本时，最怕头文件来自一个版本，运行时却加载了另一个版本。优先使用与当前镜像配套的环境初始化方式，别靠反复追加路径来碰运气。</p>
+<h2>从原理到部署</h2>
+<h3>03:07　编译期开关与运行时开关</h3>
+<p><strong>MAX_JOBS 影响构建并发，不能用来调请求并发</strong></p>
+<p>有人把构建任务数从四改成八，期待推理吞吐也跟着变高。其实这个变量管的是构建软件包时可以同时进行多少个编译任务。如果已经安装好预编译的软件包，启动服务时再改它，通常影响不到推理。</p>
+<p>同样，某些批量拷贝选项在编译时就决定了路径。查一个变量，先问它在哪个阶段被读取，然后再决定要不要重新构建。</p>
+<h3>03:38　旧教程里的开关为何没效果？</h3>
+<p><strong>部分旧变量已迁移到 --additional-config</strong></p>
+<p>复制老教程时经常遇到一种情况，命令能启动，设置却没有生效。原因可能是插件已经把这个选项迁移到了扩展配置，旧环境变量不再读取。先记录安装版本，再去同一版本的迁移说明里找原来的名字。</p>
+<p>找到新字段后，确认它的层级和类型。比如布尔值应该写真或假，不能随手换成字符串。最后还要通过实际日志或行为验证。</p>
+<blockquote>
+<p><strong>板书要点</strong>　老变量可能已被移除。对照安装版本的迁移表，确认字段层级和布尔值类型。</p>
+</blockquote>
+<h3>04:10　一份最小排查记录写什么？</h3>
+<p><strong>只记录与问题有关的变量，避免把完整环境写入工单</strong></p>
+<p>如果同事说，我这里同一条命令能跑，你会让他提供什么？先记下启动方式、镜像和软件版本。然后只记录这次要检查的几个变量，包括是否没有设置。</p>
+<p>再对照启动日志，确认每个工作进程实际落在哪个设备上。不需要把整个终端环境都贴出来，里面可能夹着其他服务的访问凭据。保留最小差异，反而更容易找到原因。</p>
+<h3>04:40　下标三和一选中谁？</h3>
+<p><strong>先确定列表顺序，再核对并行度需要的可见设备数</strong></p>
+<p>最后再看一次四、五、六、七这个列表。如果命令行支持按可见列表下标选卡，依次指定三和一，会选中哪两个设备？从零数起，下标 3 对应设备七，下标 1 对应设备五。</p>
+<p>答案就是七和五。接着再核对，选出来的设备数量是否够用。如果只给了两张卡，却要求单机四路张量并行，应该先修正资源分配或者并行配置。</p>
+<h2>参数速查</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>参数或配置键</th>
+<th>控制范围</th>
+<th>容易忽略的条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ASCEND_RT_VISIBLE_DEVICES</code></td>
+<td>限制进程可见设备</td>
+<td>在启动或导入运行时之前设置，先确认获配设备。</td>
+</tr>
+<tr>
+<td><code>--device-ids</code></td>
+<td>进一步选择设备</td>
+<td>仅在支持的命令行版本中使用，已限制可见集时按下标选。</td>
+</tr>
+<tr>
+<td><code>ASCEND_HOME_PATH</code></td>
+<td>昇腾工具包目录</td>
+<td>优先沿用匹配镜像的初始化脚本。</td>
+</tr>
+<tr>
+<td><code>HCCL_SO_PATH</code></td>
+<td>集合通信库位置</td>
+<td>可供对应通信后端使用，不等于网卡配置。</td>
+</tr>
+</tbody></table></div>
+<h2>离线练习 · 检查下标越界</h2>
+<p>只需本机 Python 3，不连接服务器。把设备列表当作有序数组，只在本机模拟映射，不读取或设置设备变量。</p>
+<pre><code class="language-python">visible = [4, 5, 6, 7]
+for index in (3, 1, 4):
+    print(index, visible[index] if 0 &lt;= index &lt; len(visible) else &quot;越界&quot;)
+</code></pre>
+<p><strong>预期输出</strong></p>
+<pre><code class="language-text">3 7
+1 5
+4 越界
+</code></pre>
+<p>把列表改成 [1, 3] 再试一次。不要直接套用到不支持该选卡参数的版本。</p>
+<h2>对照视频读配置</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>时间</th>
+<th>操作</th>
+<th>核验重点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>05:13</td>
+<td>先核对设备编号</td>
+<td>设备 4 和 5 仅为示意，必须换成实际获配编号</td>
+</tr>
+<tr>
+<td>05:34</td>
+<td>看懂命令的作用域</td>
+<td>变量写在启动命令前，随本次进程传递</td>
+</tr>
+<tr>
+<td>05:54</td>
+<td>确认实际工作进程</td>
+<td>记录变量、并行度和进程到设备的映射</td>
+</tr>
+</tbody></table></div>
+<h2>上机验证</h2>
+<p>在已经安装匹配版本的昇腾推理环境中执行。先确认设备分配、模型支持和启动参数，以下命令不依赖本项目的部署子命令。</p>
+<pre><code class="language-bash">python -m pip show vllm vllm-ascend torch-npu
+vllm serve --help=all
+export MODEL=/path/to/local/model  # 替换为已准备好的模型目录
+</code></pre>
+<pre><code class="language-bash"># 仅示意已获配设备 4 和 5 的环境
+ASCEND_RT_VISIBLE_DEVICES=4,5 \
+  vllm serve &quot;$MODEL&quot; --host 127.0.0.1 --tensor-parallel-size 2
+</code></pre>
+<p>先记录容器分配和实际运行入口，核对本机帮助是否有设备选择参数。只改变可见列表并重启测试进程，记录每个进程实际使用的设备。</p>
+<p>只查看与问题有关的字段。不要输出完整环境变量。</p>
+<pre><code class="language-bash">python - &lt;&lt;&#39;PYCODE&#39;
+import os
+for name in (&quot;ASCEND_RT_VISIBLE_DEVICES&quot;, &quot;ASCEND_HOME_PATH&quot;, &quot;HCCL_SO_PATH&quot;):
+    print(name, os.getenv(name, &quot;未设置&quot;))
+PYCODE
+</code></pre>
+<p><code>MAX_JOBS</code> 控制构建并发。对照官方版本核查已迁移到 <code>--additional-config</code> 的选项，避免把构建开关当作服务运行参数。</p>
+<blockquote>
+<p>[!tip] 如何验收
+不要把容器设备分配、运行时可见列表和工作进程编号混用。若命令行正常、脚本异常，检查导入 vllm 或 torch_npu 之前是否已经设置变量。</p>
+</blockquote>
+<h2>课后自测</h2>
+<p>可见列表为 2,5,7。按列表下标选择 2,0，得到哪些设备？</p>
+<blockquote>
+<p>[!question]- 展开参考答案
+设备 7 和 2。若完全没有设置可见列表，按支持此选项的 Ascend 命令行文档，整数可以直接表示设备 ID。</p>
+</blockquote>
+<h2>复现实验记录</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>组别</th>
+<th>版本、模型与卡数</th>
+<th>唯一改动</th>
+<th>输入与并发</th>
+<th>测量结果</th>
+<th>保留或回退的理由</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>基线</td>
+<td>待填</td>
+<td>无</td>
+<td>待填</td>
+<td>待测</td>
+<td>—</td>
+</tr>
+<tr>
+<td>对照</td>
+<td>同基线</td>
+<td>待填</td>
+<td>同基线</td>
+<td>待测</td>
+<td>待填</td>
+</tr>
+</tbody></table></div>
+<h2>官方资料</h2>
+<p><a href="https://docs.vllm.ai/projects/ascend/en/main/user_guide/configuration/device_selection.html">昇腾设备选择</a>　·　<a href="https://docs.vllm.ai/projects/ascend/en/main/user_guide/configuration/env_vars.html">昇腾环境变量</a>　·　<a href="https://docs.vllm.ai/projects/ascend/en/main/user_guide/configuration/additional_config.html">昇腾扩展配置</a>　·　<a href="https://docs.vllm.ai/en/latest/configuration/engine_args/">引擎启动参数</a></p>
+<hr>
+<p><a href="#02">上一章 02 vLLM-Ascend 整体架构</a>　·　<a href="#course">课程介绍与目录</a>　·　<a href="#04">下一章 04 量化与权重加载</a></p>
+</section></article>
+<article class="lesson" id="04" data-category="模型评测课程" data-tags="模型评测,昇腾"><h1>第 4 章　量化与权重加载</h1><section><div class="resources"><a href="#course">课程目录</a><a href="course/04.md" download>下载讲义</a></div><p><a href="course/04.mp4">▶ 中文动画 · 06:13</a>　·　<a href="course/04.pptx">课堂 PPT 与讲师备注</a></p><video controls playsinline preload="metadata" src="course/04.mp4"></video>
+<p><strong>同一个模型，为什么换了权重就启动失败？</strong>　按权重来源选择加载方式，区分存储位宽和运行精度。</p>
+<p><a href="course/diagram5.png"><img loading="lazy" class="diagram" src="course/diagram5.png" alt="第 4 章　量化与权重加载流程图，点击放大"></a></p>
+<p>**检查点（checkpoint）**包括模型权重及配套描述。<strong>激活</strong>是计算中间产生的数据。<strong>scale</strong> 是把整数映射回实际数值的尺度。每套量化方案还可能规定分组、零点和打包布局。</p>
+<blockquote>
+<p>[!note] 课堂约定
+图示、耗时、容量和请求分布均为教学示例，未在 910C 上实测。参考文档使用 vLLM latest 和 Ascend main，参数、默认值和模型支持以实际安装版本为准。</p>
+</blockquote>
+<h2>跟着动画看原理</h2>
+<h3>00:00　模型目录里有什么？</h3>
+<p><strong>先确认 config.json、权重索引和分词器属于同一版本</strong></p>
+<p>第一次拿到模型目录，先别盯着那几个最大的文件。模型配置告诉框架要搭出什么结构。权重文件保存训练得到的数值。分词器负责把文字变成编号，聊天模板负责把系统消息和用户消息拼成模型认识的格式。</p>
+<p>这几类文件要来自相互兼容的版本。即使权重成功加载，模板不对，模型也可能答非所问。</p>
+<h3>00:29　加载过程分几步？</h3>
+<p><strong>加载慢与首轮编译慢需要分段计时</strong></p>
+<p>服务启动后，框架先识别模型结构和数据类型。接着根据索引找到各个张量所在的文件，把需要的部分读进来。多卡部署时，每个进程按照自己的分工加载或切分权重，再做必要的格式转换。</p>
+<p>后面还可能有预热、编译和图捕获。如果进度条已经读完，服务却还没就绪，别直接把等待时间都算给磁盘。</p>
+<blockquote>
+<p><strong>板书要点</strong>　把读取完成和服务就绪分开计时，避免把编译和预热时间都算到磁盘上。</p>
+</blockquote>
+<h3>00:58　先算权重的理论下限</h3>
+<p><strong>7 × 10⁹ × 2 B = 14 GB，约 13.0 GiB</strong></p>
+<p>一个七十亿参数的模型，每个参数用十六位保存，也就是两个字节。只算权重，就是一百四十亿字节。厂商标注容量时，十亿字节算一个单位。操作系统也常用二的三十次方来换算。</p>
+<p>因此同一份权重，前一种算法是十四，后一种大约是十三。比较容量之前先把单位统一，还要另算运行时工作区和上下文缓存。</p>
+<h3>01:29　量化为什么会丢精度？</h3>
+<p><strong>步长 0.1，零点为 0，舍入误差为 0.03</strong></p>
+<p>想象一把刻度间隔是零点一的尺子。要记录零点三七，除以步长得到三点七，四舍五入存成整数四。用的时候再乘上零点一，得到零点四。</p>
+<p>这次就差了零点零三。量化的基本思路，是用更少的位数加上缩放信息，近似表示原来的数。如果原值超出整数能表示的范围，还可能发生截断。</p>
+<blockquote>
+<p><strong>板书要点</strong>　0.37 ÷ 0.1 得到 3.7，舍入成 4。超出可表示区间时，还可能发生截断。</p>
+</blockquote>
+<h3>01:58　怎样读懂 W8A8 和 W4A16？</h3>
+<p><strong>W4A16 描述权重与激活，不指定 KV 缓存精度</strong></p>
+<p>量化模型的名字里，经常有两组字母和数字。第一组说权重用多少位，第二组说激活用多少位。权重八位、激活八位，与权重四位、激活十六位，对算子的要求并不相同。</p>
+<p>而且模型可能保留部分敏感层的高精度。看到权重减半，不能推断总显存也减半，更不能推断历史缓存自动变成了低精度。</p>
+<h3>02:27　--dtype 能直接替代量化吗？</h3>
+<p><strong>--dtype 选择数据类型，--quantization 指定量化方法</strong></p>
+<p>有同事把普通权重放在目录里，启动时加上量化参数，希望框架自动把模型变小。在今天的预量化例子里，量化工具已经提前生成了低位宽权重和缩放信息。启动参数只是告诉框架该怎么读，接着该用哪套算子。</p>
+<p>如果文件里根本没有这套信息，换一个计算类型也补不出来。先确认权重从哪来，再决定参数怎么写。</p>
+<h2>从原理到部署</h2>
+<h3>02:58　同名量化模型怎样选路径？</h3>
+<p><strong>ModelSlim 示例用 --quantization ascend</strong></p>
+<p>举个昇腾上的例子。如果模型是用昇腾的模型压缩工具生成的，先核对它的量化描述和支持列表，再使用对应的昇腾量化入口。如果模型由另一套压缩工具生成，框架可能从配置里识别格式，不能把前一个参数原样照搬。</p>
+<p>下载页面写着八位，只告诉你精度的一部分。还得确认算法、打包方式和当前芯片有没有匹配的算子。</p>
+<h3>03:29　加载失败先查哪类信息？</h3>
+<p><strong>按第一处明确报错定位，不要只看最后一行退出信息</strong></p>
+<p>如果日志说找不到某个权重分片，先核对索引列出的文件是否齐全。如果张量形状对不上，看模型结构、版本和并行切分。如果提示不支持某种量化算子，再去查硬件、框架和量化格式的兼容关系。</p>
+<p>这三类故障看起来都是启动失败，处理方式却完全不同。建议保留第一处明确报错和它前后的几行上下文。</p>
+<blockquote>
+<p><strong>板书要点</strong>　找不到分片先查索引。形状不符查版本和切分。缺少内核查量化方案支持。</p>
+</blockquote>
+<h3>03:59　怎样比较量化前后？</h3>
+<p><strong>100 道题答对 92 道与 89 道，差 3 个百分点</strong></p>
+<p>选一批能代表实际业务的问题，例如数字抽取、长文问答和格式化输出。固定模板、采样配置和评分规则，分别跑原始模型和量化模型。假设一百道题，原来答对九十二道，现在答对八十九道。</p>
+<p>准确率下降了三个百分点。先看哪些题错了，能不能接受，再比较吞吐、逐词延迟和显存。生成的文字不同，并不一定代表任务答错。</p>
+<h3>04:31　四位权重能省多少？</h3>
+<p><strong>只算打包权重，另计缩放、未量化层和运行时空间</strong></p>
+<p>最后做个估算。七十亿个参数，如果每一个都用四位存放，那么一个字节正好能放两个参数。七十亿除以二，得到三十五亿字节。</p>
+<p>如果启动后看到的显存高于这个数，是不是量化没生效？还不能下结论。要看实际加载的权重格式、保留高精度的层、缩放信息和缓存分配。区分文件大小、权重占用和进程总占用，是这节课的关键。</p>
+<h2>参数速查</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>参数或配置键</th>
+<th>控制范围</th>
+<th>容易忽略的条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--dtype</code></td>
+<td>权重与激活的数据类型选择</td>
+<td>auto 结合检查点和框架决定，不能生成缺失的量化信息。</td>
+</tr>
+<tr>
+<td><code>--load-format</code></td>
+<td>权重文件读取方式</td>
+<td>确认目录中实际格式，分片索引必须完整。</td>
+</tr>
+<tr>
+<td><code>--quantization</code></td>
+<td>量化加载方法</td>
+<td>ascend 示例只用于相匹配的 ModelSlim 产物。</td>
+</tr>
+<tr>
+<td><code>--revision</code></td>
+<td>仓库版本</td>
+<td>远程模型可固定版本。离线目录另记快照标识。</td>
+</tr>
+</tbody></table></div>
+<h2>离线练习 · 亲手量一次舍入误差</h2>
+<p>只需本机 Python 3，不连接服务器。用对称量化、零点为 0 的简化公式，比较 0.1 和 0.01 两把尺子。</p>
+<pre><code class="language-python">x = 0.37
+for scale in (0.1, 0.01):
+    q = round(x / scale)
+    value = q * scale
+    print(q, round(value, 2), round(abs(value - x), 2))
+</code></pre>
+<p><strong>预期输出</strong></p>
+<pre><code class="language-text">4 0.4 0.03
+37 0.37 0.0
+</code></pre>
+<p>步长更小能降低这个例子的误差，但固定位宽下可表示范围会缩小。这里没有模拟溢出截断。</p>
+<h2>对照视频读配置</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>时间</th>
+<th>操作</th>
+<th>核验重点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>05:05</td>
+<td>启动前先看权重目录</td>
+<td>本例只适用于与环境匹配的 ModelSlim 产物</td>
+</tr>
+<tr>
+<td>05:28</td>
+<td>三个选项分别控制什么？</td>
+<td>量化方法、数据类型和文件格式是三个维度</td>
+</tr>
+<tr>
+<td>05:50</td>
+<td>普通权重如何做基线？</td>
+<td>同一模型版本和样本，单独记录质量与延迟</td>
+</tr>
+</tbody></table></div>
+<h2>上机验证</h2>
+<p>在已经安装匹配版本的昇腾推理环境中执行。先确认设备分配、模型支持和启动参数，以下命令不依赖本项目的部署子命令。</p>
+<pre><code class="language-bash">python -m pip show vllm vllm-ascend torch-npu
+vllm serve --help=all
+export MODEL=/path/to/local/model  # 替换为已准备好的模型目录
+</code></pre>
+<pre><code class="language-bash"># MODEL 指向匹配硬件的 ModelSlim 量化模型目录
+vllm serve &quot;$MODEL&quot; --host 127.0.0.1 \
+  --quantization ascend --dtype auto --load-format auto
+</code></pre>
+<p>用普通权重和对应量化产物分开启动。普通权重基线去掉量化参数。固定模板、采样、测试集和并行策略，记录加载完成与服务就绪两个时间。</p>
+<p>检查本地 safetensors 分片索引，下面只读取模型目录，不加载权重。</p>
+<pre><code class="language-bash">python - &quot;$MODEL&quot; &lt;&lt;&#39;PYCODE&#39;
+import json
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+index = root / &quot;model.safetensors.index.json&quot;
+if index.is_file():
+    table = json.loads(index.read_text(encoding=&quot;utf-8&quot;))[&quot;weight_map&quot;]
+    print(&quot;缺失分片&quot;, sorted({p for p in table.values() if not (root / p).is_file()}))
+else:
+    print(&quot;未发现该索引，另查单文件权重或其他格式&quot;)
+PYCODE
+</code></pre>
+<blockquote>
+<p>[!tip] 如何验收
+如果使用 LLM-Compressor 产物，请按其模型配置及插件说明加载，不要照抄 ModelSlim 参数。先过任务质量门槛，再比较显存与速度。</p>
+</blockquote>
+<h2>课后自测</h2>
+<p>模型文件从 14 GB 变成 7 GB，为什么进程占用不一定减半？</p>
+<blockquote>
+<p>[!question]- 展开参考答案
+运行时还有高精度层、量化尺度、工作区、激活和 KV。执行器还可能把释放的空间用来扩大缓存。</p>
+</blockquote>
+<h2>复现实验记录</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>组别</th>
+<th>版本、模型与卡数</th>
+<th>唯一改动</th>
+<th>输入与并发</th>
+<th>测量结果</th>
+<th>保留或回退的理由</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>基线</td>
+<td>待填</td>
+<td>无</td>
+<td>待填</td>
+<td>待测</td>
+<td>—</td>
+</tr>
+<tr>
+<td>对照</td>
+<td>同基线</td>
+<td>待填</td>
+<td>同基线</td>
+<td>待测</td>
+<td>待填</td>
+</tr>
+</tbody></table></div>
+<h2>官方资料</h2>
+<p><a href="https://docs.vllm.ai/projects/ascend/en/main/user_guide/feature_guide/quantization.html">昇腾量化指南</a>　·　<a href="https://docs.vllm.ai/en/latest/configuration/engine_args/">引擎启动参数</a></p>
+<hr>
+<p><a href="#03">上一章 03 Ascend 环境变量</a>　·　<a href="#course">课程介绍与目录</a>　·　<a href="#05">下一章 05 服务与协议</a></p>
+</section></article>
+<article class="lesson" id="05" data-category="模型评测课程" data-tags="模型评测,昇腾"><h1>第 5 章　服务与协议</h1><section><div class="resources"><a href="#course">课程目录</a><a href="course/05.md" download>下载讲义</a></div><p><a href="course/05.mp4">▶ 中文动画 · 06:16</a>　·　<a href="course/05.pptx">课堂 PPT 与讲师备注</a></p><video controls playsinline preload="metadata" src="course/05.mp4"></video>
+<p><strong>服务已经启动，怎样验证它真的能回答问题？</strong>　从最小聊天请求出发，分层定位连接、协议和模型问题。</p>
+<p><a href="course/diagram6.png"><img loading="lazy" class="diagram" src="course/diagram6.png" alt="第 5 章　服务与协议流程图，点击放大"></a></p>
+<p><strong>HTTP</strong> 约定客户端怎样请求服务。<strong>JSON</strong> 是本课请求体的结构格式。<strong>SSE</strong> 是服务端持续发送事件的方式。先分清主机地址、接口路径、模型 ID 和消息内容。</p>
+<blockquote>
+<p>[!note] 课堂约定
+图示、耗时、容量和请求分布均为教学示例，未在 910C 上实测。参考文档使用 vLLM latest 和 Ascend main，参数、默认值和模型支持以实际安装版本为准。</p>
+</blockquote>
+<h2>跟着动画看原理</h2>
+<h3>00:00　一次请求经过哪些环节？</h3>
+<p><strong>连接成功、请求合法、模型生成是三件不同的事</strong></p>
+<p>今天我们从使用者的角度看服务。你在客户端写一句你好，程序先把消息打包，通过网络发到指定的地址和端口。接口服务收到后，先检查路径和参数，再把内容交给推理引擎。</p>
+<p>模型生成的结果还要按约定格式返回。所以端口能连上，只能说明第一道门通了。要验证整条链路，最后还得发一条真实的生成请求。</p>
+<h3>00:30　先认清三个名字</h3>
+<p><strong>--host、--port、--served-model-name 各有用途</strong></p>
+<p>把地址看成一栋楼，端口看成房间号，模型别名就像窗口的业务名称。在同一台机器上做入门实验，可以把服务限制在本机回环地址，选择一个空闲端口，再给模型起个简短的别名。本地磁盘路径是服务端加载模型用的。</p>
+<p>客户端要填的是对外公布的模型名。如果服务跑在容器里，还要分清客户端和服务端是不是在同一个网络空间。</p>
+<blockquote>
+<p><strong>板书要点</strong>　模型本地路径用于加载，客户端填写服务公布的别名。容器内外的回环地址可能不同。</p>
+</blockquote>
+<h3>01:01　第一步为什么先列模型？</h3>
+<p><strong>先从同一地址获取模型列表，避免手写错误</strong></p>
+<p>先不要急着发一段很长的提示词。从客户端访问模型列表接口，看看能不能拿到预期的模型编号。如果连接被拒绝，优先检查进程、监听地址和端口。</p>
+<p>如果拿到的列表里出现另一个服务的名字，可能连错了地址，或者网关转发到了别处。把返回的编号复制到下一步请求里，可以排除不少拼写错误。</p>
+<h3>01:29　聊天请求最少要放什么？</h3>
+<p><strong>POST /v1/chat/completions，先用非流式短请求</strong></p>
+<p>准备一条最小聊天请求。模型字段填写刚刚查到的别名。消息列表里放一条用户消息，内容是请回答二加三等于几。再把输出上限设得小一些，先关闭流式返回。</p>
+<p>服务端用聊天模板把角色和内容转换成模型认识的输入。拿到响应后，既要看状态码，也要看回答内容和结束原因。如果模型没有合适的聊天模板，普通文本接口能用，聊天接口仍然可能失败。</p>
+<h3>02:04　流式输出怎样到达客户端？</h3>
+<p><strong>stream=true 时按事件读取，不能把每个网络包当成完整消息</strong></p>
+<p>打开流式选项以后，客户端可以在整段回答结束之前看到部分结果。服务端按事件发送增量，客户端把有内容的部分依次拼起来。第一条事件可能只有角色信息，不一定包含用户看得见的文字。</p>
+<p>一次网络读取可能包含多个事件，也可能只拿到半个事件。所以要用支持事件流的解析方式，别把每一次读到的数据都直接当成一个完整对象。</p>
+<h3>02:35　首字慢和总耗时长怎么分？</h3>
+<p><strong>0.6 秒看到首字，3.0 秒完成，之后还有 2.4 秒</strong></p>
+<p>假设按下发送键之后，零点六秒看到了第一个有内容的片段，第三秒收到了最后一段。站在客户端角度，首段等待是零点六秒，整个请求是三秒。两者之间还有两点四秒。</p>
+<p>如果要估算后续每个词元的耗时，还得知道实际输出的词元数，以及第一段包含几个词元。一次事件可能带好几个词元，不能直接拿事件个数去除。</p>
+<blockquote>
+<p><strong>板书要点</strong>　首段可能只有角色。记录首段可见内容的时刻，并区分事件数和实际词元数。</p>
+</blockquote>
+<h2>从原理到部署</h2>
+<h3>03:05　遇到错误按哪一层查？</h3>
+<p><strong>先看状态码和错误体，再关联服务日志</strong></p>
+<p>如果连接都建不起来，先看地址和监听状态。如果返回四百，读一下错误内容，可能是缺少字段，也可能是上下文过长。四零一通常需要核对认证配置。四零四则要分清是路径不存在，还是服务没有这个模型。</p>
+<p>如果出现服务器内部错误，记下请求时间和请求标识，再去对照服务日志。状态码能帮我们缩小范围，但它本身不能证明根因。</p>
+<h3>03:37　怎么把本地示例用于团队环境？</h3>
+<p><strong>演示只绑定 127.0.0.1，团队接入需单独配置</strong></p>
+<p>刚才的例子只允许本机访问，适合先验证功能。给团队使用时，要按部署环境准备受控入口，明确谁可以访问哪些接口。如果服务启用了认证，客户端从受控环境读取凭据，别把真实值写进课件、命令截图或代码仓库。</p>
+<p>日志里同样要注意用户输入。一次复现通常只需要匿名请求编号、时间和去掉敏感信息后的样例。</p>
+<blockquote>
+<p><strong>板书要点</strong>　本机实验与团队接入分别配置。工单只带匿名标识、必要参数和脱敏样例。</p>
+</blockquote>
+<h3>04:08　服务正常，为什么前端一直转圈？</h3>
+<p><strong>分别比较首段时间、结束信号和代理缓冲</strong></p>
+<p>现在有个现象，命令行调用正常，网页上却要等整段回答结束，才一次性出现所有文字。先用同一条问题直连服务，确认非流式能完成。然后打开流式，观察本机能不能陆续收到内容。</p>
+<p>如果直连正常，经代理就变成最后一次性返回，优先检查中间层是否缓冲，以及前端有没有按事件更新。这时候盲目调整模型并行度，很可能解决不了问题。</p>
+<h3>04:40　模型存在，聊天却失败</h3>
+<p><strong>用最小合法请求逐步加回业务字段</strong></p>
+<p>最后一道题。模型列表里能看到正确的编号，聊天接口却返回四百。先把复杂的工具调用、历史消息和自定义采样参数都拿掉，只留一条用户消息。如果这样能成功，逐个把字段加回来，看哪一个触发错误。</p>
+<p>如果最小请求也失败，就根据报错检查模板、消息角色和上下文限制。能稳定复现的最小请求，往往比一张转圈的截图更有帮助。</p>
+<h2>参数速查</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>参数或配置键</th>
+<th>控制范围</th>
+<th>容易忽略的条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--host</code></td>
+<td>监听地址</td>
+<td>实验只绑定本机回环地址，容器外不一定可达。</td>
+</tr>
+<tr>
+<td><code>--port</code></td>
+<td>服务端口</td>
+<td>本例为 8000，若已占用要同步修改客户端。</td>
+</tr>
+<tr>
+<td><code>--served-model-name</code></td>
+<td>对外模型别名</td>
+<td>客户端 model 字段应使用服务公布的 ID。</td>
+</tr>
+<tr>
+<td><code>--chat-template</code></td>
+<td>聊天消息渲染模板</td>
+<td>优先核对模型自带模板，缺失时使用与模型兼容的模板。</td>
+</tr>
+</tbody></table></div>
+<h2>离线练习 · 从事件中还原回答</h2>
+<p>只需本机 Python 3，不连接服务器。模拟已经解析成字典的三个事件。首段只有角色，没有可见文字。</p>
+<pre><code class="language-python">events = [{&quot;role&quot;: &quot;assistant&quot;}, {&quot;content&quot;: &quot;答&quot;}, {&quot;content&quot;: &quot;案&quot;}]
+print(&quot;&quot;.join(e.get(&quot;content&quot;) or &quot;&quot; for e in events))
+</code></pre>
+<p><strong>预期输出</strong></p>
+<pre><code class="language-text">答案
+</code></pre>
+<p>该例只练习拼接内容。真实流要先处理事件边界、结束标志和异常，不能直接把网络包当事件。</p>
+<h2>对照视频读配置</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>时间</th>
+<th>操作</th>
+<th>核验重点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>05:14</td>
+<td>先启动一个本机服务</td>
+<td>服务别名 demo，示例端口 8000</td>
+</tr>
+<tr>
+<td>05:33</td>
+<td>第二个终端先列出模型</td>
+<td>先确认目标地址，再发聊天请求</td>
+</tr>
+<tr>
+<td>05:53</td>
+<td>最后打开流式返回</td>
+<td>把 stream 改为 true，观察事件增量</td>
+</tr>
+</tbody></table></div>
+<h2>上机验证</h2>
+<p>在已经安装匹配版本的昇腾推理环境中执行。先确认设备分配、模型支持和启动参数，以下命令不依赖本项目的部署子命令。</p>
+<pre><code class="language-bash">python -m pip show vllm vllm-ascend torch-npu
+vllm serve --help=all
+export MODEL=/path/to/local/model  # 替换为已准备好的模型目录
+</code></pre>
+<pre><code class="language-bash">vllm serve &quot;$MODEL&quot; --host 127.0.0.1 --port 8000 \
+  --served-model-name demo
+</code></pre>
+<p>选用带聊天模板的模型。在第二个终端先列出模型 ID，再发一条非流式短请求。最后把 stream 改为 true，用 curl -N 观察事件到达和结束情况。</p>
+<p>在同一网络空间的另一终端执行。只适用于本文的本机演示服务，生产环境按受控入口和认证要求调用。</p>
+<pre><code class="language-bash">curl -fsS http://127.0.0.1:8000/v1/models
+curl -sS -N http://127.0.0.1:8000/v1/chat/completions \
+  -H &#39;Content-Type: application/json&#39; \
+  -d &#39;{&quot;model&quot;:&quot;demo&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;二加三等于几？&quot;}],&quot;max_tokens&quot;:128,&quot;stream&quot;:false}&#39;
+</code></pre>
+<p>非流式看 <code>choices[0].message.content</code>，流式逐事件读 <code>choices[0].delta</code>，跳过没有内容的事件。标准流结束时注意 <code>[DONE]</code>。发生错误先读状态码和错误体，避免直接对错误响应解包。</p>
+<blockquote>
+<p>[!tip] 如何验收
+记录请求发出到首段可见内容的时间和端到端时间。区分客户端分块、代理缓冲和服务端逐词延迟。思考型模型要留足输出预算，检查 finish_reason。</p>
+</blockquote>
+<h2>课后自测</h2>
+<p>直连模型一直有增量，经网关却一次返回，怎样缩小范围？</p>
+<blockquote>
+<p>[!question]- 展开参考答案
+保持相同请求，分别记录直连和经网关的事件时间。再核对代理缓冲、超时和客户端解析方式，先定位在哪一跳失去流式效果。</p>
+</blockquote>
+<h2>复现实验记录</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>组别</th>
+<th>版本、模型与卡数</th>
+<th>唯一改动</th>
+<th>输入与并发</th>
+<th>测量结果</th>
+<th>保留或回退的理由</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>基线</td>
+<td>待填</td>
+<td>无</td>
+<td>待填</td>
+<td>待测</td>
+<td>—</td>
+</tr>
+<tr>
+<td>对照</td>
+<td>同基线</td>
+<td>待填</td>
+<td>同基线</td>
+<td>待测</td>
+<td>待填</td>
+</tr>
+</tbody></table></div>
+<h2>官方资料</h2>
+<p><a href="https://docs.vllm.ai/en/latest/serving/online_serving/openai_compatible_server/">兼容接口与聊天模板</a>　·　<a href="https://docs.vllm.ai/en/latest/serving/online_serving/">在线服务与健康检查</a>　·　<a href="https://docs.vllm.ai/en/latest/configuration/engine_args/">引擎启动参数</a></p>
+<hr>
+<p><a href="#04">上一章 04 量化与权重加载</a>　·　<a href="#course">课程介绍与目录</a>　·　<a href="#06">下一章 06 多模态模型部署</a></p>
+</section></article>
+<article class="lesson" id="06" data-category="模型评测课程" data-tags="模型评测,昇腾"><h1>第 6 章　多模态模型部署</h1><section><div class="resources"><a href="#course">课程目录</a><a href="course/06.md" download>下载讲义</a></div><p><a href="course/06.mp4">▶ 中文动画 · 06:18</a>　·　<a href="course/06.pptx">课堂 PPT 与讲师备注</a></p><video controls playsinline preload="metadata" src="course/06.mp4"></video>
+<p><strong>一张图片加一句话，为什么比纯文字慢这么多？</strong>　按媒体获取、视觉处理和语言生成分段排查。</p>
+<p><a href="course/diagram7.png"><img loading="lazy" class="diagram" src="course/diagram7.png" alt="第 6 章　多模态模型部署流程图，点击放大"></a></p>
+<p><strong>模态</strong>指文字、图片、音频等信息形式。<strong>处理器</strong>把原始输入转换成模型可接收的数据。<strong>视觉编码器</strong>提取图像特征。支持图片不自动意味着支持音频或视频。</p>
+<blockquote>
+<p>[!note] 课堂约定
+图示、耗时、容量和请求分布均为教学示例，未在 910C 上实测。参考文档使用 vLLM latest 和 Ascend main，参数、默认值和模型支持以实际安装版本为准。</p>
+</blockquote>
+<h2>跟着动画看原理</h2>
+<h3>00:00　模型看到的输入是什么？</h3>
+<p><strong>先确认模型、处理器和接口都支持目标模态</strong></p>
+<p>给模型发一张报表截图，问它第二列的合计是多少。问题只有短短几个字，为什么等了好一会儿？这一次，除了理解文字，服务还要接收图片、读取像素，把视觉内容变成模型能使用的表示。</p>
+<p>首先要确认选用的是支持图片的模型，配套处理器和当前服务接口也都支持这种输入。给纯文本模型多加一个图片参数，并不会让它突然看懂图片。</p>
+<h3>00:31　从图像到视觉特征</h3>
+<p><strong>尺寸、切块和合并策略取决于模型处理器</strong></p>
+<p>图像到达之后，处理器可能先解码、缩放，再把图片拆成许多小块。视觉编码器从这些小块中提取特征，经过必要的投影或者合并，送到语言模型。不同模型的切块和合并规则不一样。</p>
+<p>同一张图片，换了处理器，最终占用的视觉位置也可能不同。要估算成本，先看处理后的尺寸和特征数量，别只看图片文件有多大。</p>
+<blockquote>
+<p><strong>板书要点</strong>　图像文件的字节数不能代表模型计算量，先看缩放后的尺寸和特征位置数。</p>
+</blockquote>
+<h3>01:02　分辨率翻倍会怎样？</h3>
+<p><strong>假设每块 16 × 16 且不合并，196 块变成 784 块</strong></p>
+<p>做一道直观的几何题。假设一张正方形图片边长二百二十四，每个图块边长十六。每一行有十四块，一共十四行，所以是一百九十六块。</p>
+<p>宽和高都翻一倍以后，每行二十八块，一共七百八十四块。图块数量变成了原来的四倍。这个例子没有考虑缩放和合并，实际输入词元数需要从模型处理结果里确认。</p>
+<blockquote>
+<p><strong>板书要点</strong>　每边由 14 块增至 28 块。视觉位置还受缩放与合并影响，不能直接套用图块数量。</p>
+</blockquote>
+<h3>01:31　上下文预算怎样扣？</h3>
+<p><strong>1 200 + 1 800 + 1 024 = 4 024 个位置</strong></p>
+<p>假设用的是把视觉特征插入语言序列的模型。处理器告诉我们，文本加聊天模板占了一千二百个位置，两张图片合起来又用了一千八百个。还想最多生成一千零二十四个词元，那么总共需要四千零二十四个位置。</p>
+<p>如果模型上限是四千零九十六，只剩七十二个位置。再加一轮历史对话，很可能就不够了。</p>
+<h3>01:59　图片数量限制管什么？</h3>
+<p><strong>--limit-mm-per-prompt 控制每条提示允许的媒体项数</strong></p>
+<p>服务可以对一条提示里的图片数量设上限。假设上限是两张，用户一次提交三张，就应该在接口层或者处理阶段检查到超限。即使只发一张特别大的图片，没有超过数量限制，也可能让预处理和上下文预算吃紧。</p>
+<p>所以数量、分辨率和总长度要分别检查。如果还支持视频，另外要看帧数和抽样方式。</p>
+<h3>02:29　时间到底花在哪里？</h3>
+<p><strong>分开记录媒体获取、预处理、编码、首字和生成时间</strong></p>
+<p>先用一条纯文字请求建立参照。再发一张已经准备好的小图片，最后换成高分辨率图片。问题文字、并发和输出预算保持一样，分别记录读取图片、预处理、视觉编码和开始输出的时间。</p>
+<p>如果图片来自网络，网络等待也算在用户的体验里。把同一张图用受控方式提供，再对照一次，就能判断瓶颈是不是出在获取图片这一步。</p>
+<h2>从原理到部署</h2>
+<h3>03:00　三种缓存分别存什么？</h3>
+<p><strong>--mm-processor-cache-gb 控制处理器缓存预算</strong></p>
+<p>重复问同一张图片，有几类缓存可能发挥作用。处理器缓存是为了少做重复的输入处理。如果部署支持，视觉编码结果还可能在另一层复用。</p>
+<p>语言模型的前缀缓存，则保存符合匹配条件的上下文状态。三者存的内容和占用的资源都不同。调整处理器缓存前，要检查主机内存和进程数量，不能把它直接当成增加了设备上的键值缓存。</p>
+<h3>03:33　怎样构造第一条图文请求？</h3>
+<p><strong>先问可核对的问题，例如图片中方块的颜色</strong></p>
+<p>可以自己做一张白底蓝色方块的小图。在用户消息的内容列表里，放一项文字和一项图片，再问，方块是什么颜色？先用能直接核对的简单事实，验证图片确实进入了模型。</p>
+<p>然后把方块换成红色，文字保持不变，再问一次。如果两次回答都一样，要检查图片编码、消息模板和处理器输入，不能只看服务有没有返回成功。</p>
+<blockquote>
+<p><strong>板书要点</strong>　把蓝图换成红图，问题保持不变，核对答案是否随输入变化。</p>
+</blockquote>
+<h3>04:05　扩到多图和视频要注意什么？</h3>
+<p><strong>每次只改变媒体数量、尺寸、抽帧策略中的一项</strong></p>
+<p>单图测试通过之后，试着把两张图按顺序发过去，让模型回答哪一张是蓝色。再把顺序交换，看看结果是否也跟着变。视频还多了一层时间维度，同样十秒钟，抽四帧和抽三十二帧，送进编码器的内容相差很大。</p>
+<p>减少帧数可能降低成本，也可能漏掉一闪而过的动作。要用包含关键事件的样本来评估。</p>
+<h3>04:34　怎样给票据识别提速？</h3>
+<p><strong>先约束识别质量，再从合格方案中选择成本更低的一组</strong></p>
+<p>最后回到报表和票据。把图片缩小以后，首字出来得更快了，可小数点经常被漏掉。这样的优化能上线吗？先选一批带小字和相近数字的票据，把金额完全匹配率设为验收条件。</p>
+<p>在合格的分辨率中，再比较延迟和内存。进入性能评测前，先分别记录媒体处理与语言生成耗时，再用同一批请求验证，看看时间到底省在哪里。</p>
+<h2>参数速查</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>参数或配置键</th>
+<th>控制范围</th>
+<th>容易忽略的条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--limit-mm-per-prompt</code></td>
+<td>每条输入的媒体数量限制</td>
+<td>本例最多两张图片，不代表任意分辨率都可用。</td>
+</tr>
+<tr>
+<td><code>--max-model-len</code></td>
+<td>上下文总预算</td>
+<td>按模型实际的视觉位置、文本和输出计算。</td>
+</tr>
+<tr>
+<td><code>--mm-processor-cache-gb</code></td>
+<td>处理器缓存 GiB 预算</td>
+<td>考虑多个进程所占主机内存，区别于语言 KV。</td>
+</tr>
+<tr>
+<td><code>--mm-processor-kwargs</code></td>
+<td>模型特定的处理器参数</td>
+<td>只传该模型处理器明确定义的字段。</td>
+</tr>
+</tbody></table></div>
+<h2>离线练习 · 计算视觉输入和输出余量</h2>
+<p>只需本机 Python 3，不连接服务器。设图块边长 16 像素，输入尺寸恰好整除。最后一行使用独立的上下文示例。</p>
+<pre><code class="language-python">for side in (224, 448):
+    print(side, (side // 16) ** 2)
+print(&quot;剩余&quot;, 4096 - 1200 - 1800 - 1024)
+</code></pre>
+<p><strong>预期输出</strong></p>
+<pre><code class="language-text">224 196
+448 784
+剩余 72
+</code></pre>
+<p>先把宽高改成非整倍数，说明为什么必须核对处理器的裁剪、缩放和填充规则。</p>
+<h2>对照视频读配置</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>时间</th>
+<th>操作</th>
+<th>核验重点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>05:08</td>
+<td>给图文模型设置图片数量</td>
+<td>每条输入最多 2 张图片</td>
+</tr>
+<tr>
+<td>05:32</td>
+<td>处理器缓存占哪里的空间？</td>
+<td>本例处理器缓存预算为 1 GiB</td>
+</tr>
+<tr>
+<td>05:53</td>
+<td>用两种颜色验证模型看到了图</td>
+<td>蓝图与红图使用完全相同的问题</td>
+</tr>
+</tbody></table></div>
+<h2>上机验证</h2>
+<p>在已经安装匹配版本的昇腾推理环境中执行。先确认设备分配、模型支持和启动参数，以下命令不依赖本项目的部署子命令。</p>
+<pre><code class="language-bash">python -m pip show vllm vllm-ascend torch-npu
+vllm serve --help=all
+export MODEL=/path/to/local/model  # 替换为已准备好的模型目录
+</code></pre>
+<pre><code class="language-bash">vllm serve &quot;$MODEL&quot; --host 127.0.0.1 --served-model-name vision \
+  --limit-mm-per-prompt &#39;{&quot;image&quot;:2}&#39; --mm-processor-cache-gb 1
+</code></pre>
+<p>使用支持图片和聊天模板的模型。依次测试纯文本、蓝图、红图和双图对调，再比较不同分辨率。同一组对照保持问题和输出上限一致。</p>
+<p>下面只需 Python 标准库，在本机内存中生成 PNG 方块，并调用本章在本机启动的服务。模型必须支持图片数据 URI。</p>
+<pre><code class="language-python">import base64
+import json
+import struct
+import urllib.request
+import zlib
+
+def chunk(tag, data):
+    return struct.pack(&quot;&gt;I&quot;, len(data)) + tag + data + struct.pack(&quot;&gt;I&quot;, zlib.crc32(tag + data))
+
+for color in [(0, 0, 255), (255, 0, 0)]:
+    rows = (b&quot;\x00&quot; + bytes(color) * 224) * 224
+    header = struct.pack(&quot;&gt;IIBBBBB&quot;, 224, 224, 8, 2, 0, 0, 0)
+    png = b&quot;\x89PNG\r\n\x1a\n&quot; + chunk(b&quot;IHDR&quot;, header)
+    png += chunk(b&quot;IDAT&quot;, zlib.compress(rows)) + chunk(b&quot;IEND&quot;, b&quot;&quot;)
+    uri = &quot;data:image/png;base64,&quot; + base64.b64encode(png).decode()
+    content = [{&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;图片是什么颜色？只说颜色。&quot;},
+               {&quot;type&quot;: &quot;image_url&quot;, &quot;image_url&quot;: {&quot;url&quot;: uri}}]
+    body = {&quot;model&quot;: &quot;vision&quot;, &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: content}],
+            &quot;max_tokens&quot;: 128, &quot;temperature&quot;: 0}
+    request = urllib.request.Request(&quot;http://127.0.0.1:8000/v1/chat/completions&quot;,
+                                     json.dumps(body).encode(), {&quot;Content-Type&quot;: &quot;application/json&quot;})
+    with urllib.request.urlopen(request, timeout=120) as response:
+        print(color, json.load(response)[&quot;choices&quot;][0][&quot;message&quot;][&quot;content&quot;])
+</code></pre>
+<p>若还要核验方块轮廓，可换成带白色边框的自制图片。以上代码只测试颜色。</p>
+<blockquote>
+<p>[!tip] 如何验收
+能返回成功状态只说明接口接受了请求。核对颜色是否随图片变化，记录图像读取、编码、首字等待和主机内存。多进程可能各持一份缓存。</p>
+</blockquote>
+<h2>课后自测</h2>
+<p>假设 4096 个位置里，模板和文字用 950，图片用 2500，最多还剩多少位置用于输出？</p>
+<blockquote>
+<p>[!question]- 展开参考答案
+4096 − 950 − 2500 = 646。只适用于视觉特征占用该序列位置的简化前提，实际还要扣掉额外特殊标记。</p>
+</blockquote>
+<h2>复现实验记录</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>组别</th>
+<th>版本、模型与卡数</th>
+<th>唯一改动</th>
+<th>输入与并发</th>
+<th>测量结果</th>
+<th>保留或回退的理由</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>基线</td>
+<td>待填</td>
+<td>无</td>
+<td>待填</td>
+<td>待测</td>
+<td>—</td>
+</tr>
+<tr>
+<td>对照</td>
+<td>同基线</td>
+<td>待填</td>
+<td>同基线</td>
+<td>待测</td>
+<td>待填</td>
+</tr>
+</tbody></table></div>
+<h2>官方资料</h2>
+<p><a href="https://docs.vllm.ai/en/latest/features/multimodal_inputs/">多模态输入</a>　·　<a href="https://docs.vllm.ai/en/latest/serving/online_serving/openai_compatible_server/">兼容接口与聊天模板</a>　·　<a href="https://docs.vllm.ai/en/latest/configuration/engine_args/">引擎启动参数</a></p>
+<hr>
+<p><a href="#05">上一章 05 服务与协议</a>　·　<a href="#course">课程介绍与目录</a>　·　<a href="#07">下一章 07 性能指标与压测方法</a></p>
+</section></article>
+<article class="lesson" id="07" data-category="模型评测课程" data-tags="模型评测,昇腾"><h1>第 7 章　性能指标与压测方法</h1><section><div class="resources"><a href="#course">课程目录</a><a href="course/07.md" download>下载讲义</a></div><p><a href="course/07.mp4">▶ 中文动画 · 05:09</a>　·　<a href="course/07.pptx">课堂 PPT 与讲师备注</a></p><video controls playsinline preload="metadata" src="course/07.mp4"></video>
+<p><strong>吞吐更高，为什么用户反而等得更久？</strong>　画出输出吞吐、首词 P99 和实际解码并发随压力的变化。</p>
+<p><a href="course/diagram8.png"><img loading="lazy" class="diagram" src="course/diagram8.png" alt="第 7 章　性能指标与压测方法流程图，点击放大"></a></p>
+<blockquote>
+<p>图示与算例用于教学。示例数据不代表特定硬件的实测结果。 工具与字段以当前安装版本为准。</p>
+</blockquote>
+<h2>跟着动画看原理</h2>
+<h3>00:00　先写下用户在等什么</h3>
+<p><strong>首字等待与生成速度需要分开记录</strong></p>
+<p>两套服务，一套很快就开始回答，但后面慢慢吞吞。另一套等了两秒才开口，之后一口气写完。你更喜欢哪一套？</p>
+<p>做在线对话的人可能更关心开始等待，做批量文档处理的人更关心一小时能完成多少份。</p>
+<p>一次有用的压测，要先写下用户正在做的事，再决定记录哪些时间和数量。</p>
+<h3>00:26　首词延迟从哪里算</h3>
+<p><strong>TTFT 以首个有效输出为终点</strong></p>
+<p>我们在客户端放一只秒表。点击发送时开始计时，直到收到第一个有效输出词元。这个时间差就是首词延迟。</p>
+<p>有些流式接口会先发一个角色标记，里面还没有回答内容。如果刚一收到网络包就停表，结果可能偏小。</p>
+<p>记录工具版本和计时方式。客户端还包含网络等待，拿它与服务端某段计算时间比较时，要先说明两边的边界。</p>
+<h3>00:57　每个后续词元用了多久</h3>
+<p><strong>TPOT = 首末词时间差 ÷（输出词元数减一）</strong></p>
+<p>假设总共收到五个词元。第一个在一秒时出现，最后一个在一点三二秒时到达。把这五个点画出来，数一数，只有四段间隔。</p>
+<p>三百二十毫秒除以四，每个后续词元平均花八十毫秒。用一千除以八十，得到每秒十二点五个词元。</p>
+<p>只有一个输出词元的请求，没有可算的后续间隔，要单独统计。</p>
+<h3>01:25　集群吞吐怎样计算</h3>
+<p><strong>衡量输出能力时单独看输出吞吐</strong></p>
+<p>再看整个服务。在一个六十秒的测试窗口里，按工具统计口径，共计输出一万二千个词元。除以六十，输出吞吐就是每秒两百个词元。</p>
+<p>如果同时还处理了一万八千个输入词元，那么输入加输出的总吞吐就是每秒五百。</p>
+<p>同一份报告会出现两个数字。评估持续出字能力时，要选两百这一项。输入处理量不能算成给用户写出的内容。</p>
+<h3>01:57　为什么要看尾部请求</h3>
+<p><strong>P99 描述分布尾部，仍要检查超时和失败</strong></p>
+<p>想象一百人排队，九十五个人只等了一秒，五个人等了十秒。平均等待只有一点四五秒。你能从这个平均数看出那五个人的体验吗？</p>
+<p>按最近秩的方法排序，第一百人里的第九十九个位置落在十秒那一档。不同工具的分位数算法可能略有差异。</p>
+<p>如果最慢的人超时退出了，成功样本里还看不到他们，所以旁边必须写上失败率。</p>
+<h3>02:27　并发和到达率怎么选</h3>
+<p><strong>固定并发与固定到达率回答不同问题</strong></p>
+<p>固定并发好比让十位同事反复提问。每人拿到回答才问下一题。服务越慢，新的问题来得也越慢。</p>
+<p>固定到达率则像每秒都有新的订单进来。即使上一批还没做完，新的订单仍然会到。这样更容易看出什么时候队列开始持续增长。</p>
+<p>压测报告要说清使用哪一种方式。连接数、在途请求数和同时解码的路数需要分别记录。</p>
+<h3>02:59　怎样安排第一轮试验</h3>
+<p><strong>先固定负载，再改变并发</strong></p>
+<p>从一份固定的请求清单开始。分出短输入、长输入，再留一组贴近业务的混合流量。预热请求单独记录，不放进稳态统计。</p>
+<p>先用单路检查输出是否正确，再按四路、八路、十六路逐步增加。每档重复几次，看吞吐是否继续增长，首词延迟是否突然升高。</p>
+<p>如果压测机自己跑满了，服务端可能还有余力。这个时候也要看客户端的资源占用。</p>
+<h3>03:33　工具报告应该留什么</h3>
+<p><strong>保留命令、版本、请求明细和汇总</strong></p>
+<p>使用服务压测工具时，先查当前版本的帮助。确认接口类型、模型名称和请求数量。使用另一套评测工具复核时，特别留意长度限制、结束条件和计时范围。</p>
+<p>随机造出的固定长度请求适合控制变量。真实问答集还能发现模板和生成质量的问题。</p>
+<p>挑三条请求，手算首词和后续间隔。手算结果对不上时，先查首包和词元的定义。</p>
+<h3>04:06　两套配置应该选哪套</h3>
+<p><strong>门槛为每路严格大于每秒十个词元</strong></p>
+<p>看一组课堂数据。甲方案每秒输出两千个词元，最慢一路平均间隔九十毫秒。乙方案达到两千四百，但最慢一路要一百一十毫秒。</p>
+<p>如果每一路都必须严格超过每秒十个词元，乙虽然总吞吐高，仍然不合格。正好一百毫秒也只能算等于门槛。</p>
+<p>在相同条件下，先排除没达到硬指标的选项，再从合格方案里比较成本和吞吐。</p>
+<h3>04:38　让同事能复现你的结论</h3>
+<p><strong>评测报告同时记录质量、性能与失败</strong></p>
+<p>最后给同事一张能复查的表。列出模型修订、硬件、服务参数、请求分布和采样设置。写清失败怎么算，每一项指标在哪个时间窗口里得到。</p>
+<p>换配置后还要核验回答质量。有些结果看起来更快，只因为提前结束，输出变短了。</p>
+<p>请试着只用一句话汇报，在哪种流量下，哪套配置通过了哪些门槛，还有哪些情况没有测过。</p>
+<h2>实验台账与最小压测</h2>
+<p>在隔离测试环境中，先用 <code>vllm bench serve --help</code> 核对选项。以下示例假定本机已有兼容服务，已安装匹配的分词器，未要求鉴权。设置 <code>MODEL</code> 为服务识别的模型名，<code>TOKENIZER</code> 为对应分词器路径。</p>
+<pre><code class="language-bash">vllm bench serve --backend vllm --base-url http://127.0.0.1:8000 \
+  --model &quot;$MODEL&quot; --tokenizer &quot;$TOKENIZER&quot; --dataset-name random \
+  --random-input-len 500 --random-output-len 100 \
+  --num-prompts 40 --max-concurrency 4 --save-result
+</code></pre>
+<p>这轮只检查链路和统计字段。记录实际输出长度，另用业务样本验证质量。使用 AISBench 时同步模型、接口、数据、采样与停止条件。两套工具先用少量相同请求逐条对账，再比较汇总。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>本课统计口径</th>
+<th>容易遗漏</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>TTFT</td>
+<td>客户端首个有效词元到达时刻减发送时刻</td>
+<td>首个网络事件可能没有内容</td>
+</tr>
+<tr>
+<td>TPOT</td>
+<td>首末词时间差除以实际输出数减一</td>
+<td>逐请求计算，输出少于两个时单列</td>
+</tr>
+<tr>
+<td>输出吞吐</td>
+<td>统计窗口内生成词元数除以窗口秒数</td>
+<td>所有并发请求共享该窗口</td>
+</tr>
+<tr>
+<td>失败率</td>
+<td>失败的原始请求数除以提交的原始请求数</td>
+<td>重试后的成功不能抹掉原始中断</td>
+</tr>
+</tbody></table></div>
+<p>从每轮明细中保留并发、实际输入和输出长度、首末时刻、错误类型、质量评分。使用相同负载交替跑基线和对照，记录每档重复结果。样本量太少时，把最慢的几条也列出来，避免过度解释 P99。</p>
+<h2>离线练习</h2>
+<h3>哪一套配置通过了速度门槛？</h3>
+<p>同一请求集，甲每秒输出 2,000 个词元，最慢一路 TPOT 为 90 ms。乙每秒输出 2,400 个词元，最慢一路 TPOT 为 110 ms。要求每路速度严格大于 10 tokens/s。</p>
+<p><strong>参考答案</strong>　甲的最慢一路约 11.11 tokens/s，乙约 9.09 tokens/s。仅甲通过速度门槛。还要查看完整率和回答质量。</p>
+<h2>课后验证</h2>
+<ul>
+<li><input disabled="" type="checkbox"> 固定输入输出分布和采样策略，用相同请求集逐档增加并发。</li>
+<li><input disabled="" type="checkbox"> 分开保存预热和稳态数据，每档重复三次并保留失败记录。</li>
+<li><input disabled="" type="checkbox"> 画出输出吞吐、首词 P99 和实际解码并发随压力的变化。</li>
+</ul>
+<h2>官方资料</h2>
+<p><a href="https://docs.vllm.ai/en/latest/benchmarking/cli/">vLLM 压测口径</a>　·　<a href="https://docs.vllm.ai/projects/ascend/en/latest/developer_guide/performance_and_debug/performance_benchmark.html">昇腾压测示例</a></p>
+<hr>
+<p><a href="#06">上一章 06 多模态模型部署</a>　·　<a href="#course">课程介绍与目录</a>　·　<a href="#08">下一章 08 KV Cache 与显存</a></p>
+</section></article>
+<article class="lesson" id="08" data-category="模型评测课程" data-tags="模型评测,昇腾"><h1>第 8 章　KV Cache 与显存</h1><section><div class="resources"><a href="#course">课程目录</a><a href="course/08.md" download>下载讲义</a></div><p><a href="course/08.mp4">▶ 中文动画 · 06:04</a>　·　<a href="course/08.pptx">课堂 PPT 与讲师备注</a></p><video controls playsinline preload="metadata" src="course/08.mp4"></video>
+<p><strong>权重已经装下了，为什么请求一多还是会显存不足？</strong>　用模型结构估算每个词元的缓存，再用日志校正。</p>
+<p><a href="course/diagram9.png"><img loading="lazy" class="diagram" src="course/diagram9.png" alt="第 8 章　KV Cache 与显存流程图，点击放大"></a></p>
+<p><strong>KV Cache</strong> 保存注意力的键和值。<strong>GiB</strong> 是 2³⁰ 字节，<strong>KiB</strong> 是 2¹⁰ 字节。GB 则按 10⁹ 字节计算。同一份容量换一种单位，数字也会变化。</p>
+<blockquote>
+<p>[!note] 课堂约定
+图示、耗时、容量和请求分布均为教学示例，未在 910C 上实测。参考文档使用 vLLM latest 和 Ascend main，参数、默认值和模型支持以实际安装版本为准。</p>
+</blockquote>
+<h2>跟着动画看原理</h2>
+<h3>00:00　先把显存分成三笔账</h3>
+<p><strong>64 GiB 预算中有 38 GiB 权重、6 GiB 其他开销</strong></p>
+<p>假设有一张卡，可供这次推理使用的预算是六十四个单位。模型权重占了三十八，运行时临时张量、图和工作区又占了六个。你觉得还剩多少？</p>
+<p>只有二十个单位能拿来存请求的历史信息。所以，模型能加载成功，只能说明第一笔账算得过来。真正开始接长请求时，后面两笔账也得算。</p>
+<blockquote>
+<p><strong>板书要点</strong>　64 GiB 预算扣除 38 GiB 权重和 6 GiB 其他开销，余下约 20 GiB 可供分配。</p>
+</blockquote>
+<h3>00:28　为什么要保存历史信息？</h3>
+<p><strong>当前查询匹配历史键，再按权重读取值</strong></p>
+<p>读一句话，张三把书借给李四，因为他明天要考试。要判断这个他指的是谁，模型需要回看前面的词。在注意力机制里，可以把当前的查询想成问题，把过去的键想成索引，把值想成内容。</p>
+<p>模型用查询和键计算相关性，再加权读取值。为了下一轮能接着用，就把历史的键和值保存起来，这就是键值缓存。</p>
+<blockquote>
+<p><strong>板书要点</strong>　每轮用新的查询回看历史。保存各层的键和值可以避免从头计算整段历史。</p>
+</blockquote>
+<h3>00:57　每生成一个词元要存多少？</h3>
+<p><strong>2 × 32 × 8 × 128 × 2 字节 = 128 KiB</strong></p>
+<p>我们从一个词元算起。假设模型有三十二层，每层有八个键值头，每个头一百二十八维。每个数占两个字节，键和值各存一份，所以还要再乘二。</p>
+<p>把这些数乘起来，得到十三万一千零七十二字节，也就是 128 KiB。注意，这里数的是键值头，不能直接把查询头的数量抄进来。</p>
+<h3>01:25　长上下文会把成本放大多少？</h3>
+<p><strong>128 KiB × 8 192 = 1 GiB，20 条约需 20 GiB</strong></p>
+<p>现在把刚才的结果放大。一条序列如果已经缓存了八千一百九十二个词元，就要占大约 1 GiB。二十条同样长的独立序列呢？正好用完开头剩下的二十个单位。</p>
+<p>可这只是理想估算，没考虑块尾空位，也没考虑下一轮还要继续生成。这个数字适合检查数量级，不能直接写成对外承诺的并发量。</p>
+<h3>01:55　缓存为什么要分块？</h3>
+<p><strong>每块 4 格，9 个词元需 3 块，末块暂空 3 格</strong></p>
+<p>看一个小例子。假设每个缓存块能放四个词元，用户已经输入九个。前两个块都装满了，第九个词元只能另开一块，剩下三个位置先空着。接下来再生成三个词元，正好填满，不用申请新块。</p>
+<p>到了第十三个，就又要申请一块。这也解释了为什么请求长度只增加了一点，实际需要的块数却会跳变。</p>
+<h3>02:24　怎样设置单条长度？</h3>
+<p><strong>--max-model-len 8192 限制单条序列的总长度</strong></p>
+<p>有同事把最大模型长度理解成只能输入多少个字。其实先要经过分词，聊天模板和特殊标记也可能占位置。假设模板展开之后输入六千个词元，计划最多再生成两千个，那么总共需要八千个位置。</p>
+<p>把上限设成八千一百九十二，理论上还剩一百九十二。这个参数限制单条序列，不能直接用来指定整台机器的并发量。</p>
+<h2>从原理到部署</h2>
+<h3>02:54　比例预算和显式预算怎么选？</h3>
+<p><strong>--gpu-memory-utilization 0.85 是执行器预算比例</strong></p>
+<p>这里有个容易误解的名字。虽然参数里沿用了图形处理器的缩写，但在昇腾环境里也会用到它。假设设备总容量是八十个单位，比例设成百分之八十五，执行器预算约为六十八。</p>
+<p>这六十八还要扣掉权重和其他开销。如果版本支持直接指定缓存字节数，就要按显式预算来核算，别把两个值再乘到一起。</p>
+<h3>03:23　启动日志要看什么？</h3>
+<p><strong>65 536 个缓存位置 ÷ 4 096 = 16 条</strong></p>
+<p>启动之后，在日志里找缓存容量和可容纳的词元数。假设读到六万五千五百三十六个位置，而业务中每条请求大约占四千零九十六个位置。简单相除，得到十六条。</p>
+<p>这是按占用空间算出来的粗略上限。如果实际请求长短不一，或者有共享前缀，稳态并发和延迟都要重新测量。</p>
+<blockquote>
+<p><strong>板书要点</strong>　把日志容量除以每条请求的实际占用。共享、分块和长度波动都会改变结果。</p>
+</blockquote>
+<h3>03:50　怎样区分启动失败和运行时压力？</h3>
+<p><strong>先记下失败阶段，再改对应参数</strong></p>
+<p>加载权重时就失败，先看模型大小、精度和切分。如果权重已经加载成功，建立缓存时提示放不下一条最大长度的请求，先检查单条长度上限。</p>
+<p>如果服务平时能用，忙起来却反复抢占，就要对照并发、实际长度和缓存使用率。抢占可能让请求之后重复计算，先降并发做对照，别急着把显存比例调到极限。</p>
+<h3>04:19　同时接八条长请求</h3>
+<p><strong>输入已用满理想容量，需为生成留余量</strong></p>
+<p>回到今天的例子。每条请求的输入已经用掉一个单位，缓存总预算是八个单位。如果同时送进八条请求，每条还要再生成一千个词元，会发生什么？</p>
+<p>输入阶段就已经接近上限，后续生成可能没有足够的空闲块。可以先减少同时运行的序列数，再用相同请求重测。复盘时记住三个数，单条总长度、同时运行的条数，还有可用缓存容量。</p>
+<h2>参数速查</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>参数或配置键</th>
+<th>控制范围</th>
+<th>容易忽略的条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--max-model-len</code></td>
+<td>单序列上下文上限</td>
+<td>包含模板、输入和生成。不能超过模型与后端支持范围。</td>
+</tr>
+<tr>
+<td><code>--gpu-memory-utilization</code></td>
+<td>执行器显存预算比例</td>
+<td>在自动估算缓存时，还要扣除权重和其他开销。</td>
+</tr>
+<tr>
+<td><code>--kv-cache-memory-bytes</code></td>
+<td>显式指定每卡缓存字节数</td>
+<td>提供后覆盖比例推算的缓存预算，先核实插件支持。</td>
+</tr>
+<tr>
+<td><code>--kv-cache-dtype</code></td>
+<td>缓存数据类型</td>
+<td>auto 按模型和实现选择。不要直接套用权重量化位宽。</td>
+</tr>
+</tbody></table></div>
+<h2>离线练习 · 从缓存预算反推并发</h2>
+<p>只需本机 Python 3，不连接服务器。沿用每词元 128 KiB 的例子，比较只算输入和同时预留 1024 个输出位置的差别。</p>
+<pre><code class="language-python">budget = 20 * 2**30
+for output in (0, 1024):
+    per_request = (8192 + output) * 128 * 1024
+    print(output, budget // per_request)
+</code></pre>
+<p><strong>预期输出</strong></p>
+<pre><code class="language-text">0 20
+1024 17
+</code></pre>
+<p>若把只算输入的 20 条当成容量承诺，后续生成就会挤占余量。此处还没扣除块对齐。</p>
+<h2>对照视频读配置</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>时间</th>
+<th>操作</th>
+<th>核验重点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>04:52</td>
+<td>先给一条请求定上限</td>
+<td>单条序列最多 8 192 个位置</td>
+</tr>
+<tr>
+<td>05:16</td>
+<td>再给执行器划预算</td>
+<td>0.85 控制执行器预算，8 控制单轮序列数</td>
+</tr>
+<tr>
+<td>05:40</td>
+<td>把日志容量换成业务数字</td>
+<td>示例：32 768 个缓存位置 ÷ 4 096 = 8</td>
+</tr>
+</tbody></table></div>
+<h2>上机验证</h2>
+<p>在已经安装匹配版本的昇腾推理环境中执行。先确认设备分配、模型支持和启动参数，以下命令不依赖本项目的部署子命令。</p>
+<pre><code class="language-bash">python -m pip show vllm vllm-ascend torch-npu
+vllm serve --help=all
+export MODEL=/path/to/local/model  # 替换为已准备好的模型目录
+</code></pre>
+<pre><code class="language-bash">vllm serve &quot;$MODEL&quot; --host 127.0.0.1 \
+  --max-model-len 8192 --gpu-memory-utilization 0.85 \
+  --max-num-seqs 8 --kv-cache-dtype auto
+</code></pre>
+<p>先确认模型原生上下文至少为 8192。用固定的 1024 词元提示开始，再测 4096，均预留输出空间。记录启动报告的缓存词元容量，观察并发增加时何时出现抢占。</p>
+<p>常规全注意力模型可用 <code>2 × 层数 × KV 头数 × 头维度 × 每元素字节数</code> 估算每个词元的 KV。这里算的是整模型逻辑量，不能直接除以卡数。部分 KV 头会复制，滑动窗口、混合结构和 MLA 也要改算法。</p>
+<pre><code class="language-python">layers, kv_heads, head_dim, elem_bytes = 32, 8, 128, 2
+per_token = 2 * layers * kv_heads * head_dim * elem_bytes
+print(per_token // 1024, &quot;KiB/token&quot;)
+print(per_token * 8192 / (2**30), &quot;GiB/sequence&quot;)
+</code></pre>
+<blockquote>
+<p>[!tip] 如何验收
+启动失败先看报错发生在加载、预热还是建缓存。实际容量以本机日志和压测为准。多实例共卡时要合并考虑资源竞争。</p>
+</blockquote>
+<h2>课后自测</h2>
+<p>同样的模型改成 4 个 KV 头，每个元素仍占 2 字节，缓存 8192 个词元约需要多少？</p>
+<blockquote>
+<p>[!question]- 展开参考答案
+与 8 头例子相比减半，约 512 MiB。这个结论假设层、维度、数据类型和布局都不变。</p>
+</blockquote>
+<h2>复现实验记录</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>组别</th>
+<th>版本、模型与卡数</th>
+<th>唯一改动</th>
+<th>输入与并发</th>
+<th>测量结果</th>
+<th>保留或回退的理由</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>基线</td>
+<td>待填</td>
+<td>无</td>
+<td>待填</td>
+<td>待测</td>
+<td>—</td>
+</tr>
+<tr>
+<td>对照</td>
+<td>同基线</td>
+<td>待填</td>
+<td>同基线</td>
+<td>待测</td>
+<td>待填</td>
+</tr>
+</tbody></table></div>
+<h2>官方资料</h2>
+<p><a href="https://docs.vllm.ai/en/latest/configuration/engine_args/">引擎启动参数</a>　·　<a href="https://docs.vllm.ai/en/latest/configuration/optimization/">优化与调度</a></p>
+<hr>
+<p><a href="#07">上一章 07 性能指标与压测方法</a>　·　<a href="#course">课程介绍与目录</a>　·　<a href="#09">下一章 09 批处理调度</a></p>
+</section></article>
+<article class="lesson" id="09" data-category="模型评测课程" data-tags="模型评测,昇腾"><h1>第 9 章　批处理调度</h1><section><div class="resources"><a href="#course">课程目录</a><a href="course/09.md" download>下载讲义</a></div><p><a href="course/09.mp4">▶ 中文动画 · 06:06</a>　·　<a href="course/09.pptx">课堂 PPT 与讲师备注</a></p><video controls playsinline preload="metadata" src="course/09.mp4"></video>
+<p><strong>长文和短问答共用一个服务，谁该先算？</strong>　给一轮调度安排座位和词元预算，解释尾延迟。</p>
+<p><a href="course/diagram10.png"><img loading="lazy" class="diagram" src="course/diagram10.png" alt="第 9 章　批处理调度流程图，点击放大"></a></p>
+<p><strong>序列</strong>是一条正在推进的生成轨迹。<strong>迭代</strong>是调度器组织一次计算的过程。<strong>P95</strong> 是第 95 百分位数，用于观察等待较久的那部分请求。</p>
+<blockquote>
+<p>[!note] 课堂约定
+图示、耗时、容量和请求分布均为教学示例，未在 910C 上实测。参考文档使用 vLLM latest 和 Ascend main，参数、默认值和模型支持以实际安装版本为准。</p>
+</blockquote>
+<h2>跟着动画看原理</h2>
+<h3>00:00　排队时间从哪里来？</h3>
+<p><strong>端到端耗时包含排队、处理和返回</strong></p>
+<p>客服系统里，小王只问一句，明天几点营业？恰好另一位同事发来一篇很长的年报，希望做摘要。这两条请求都到了同一台服务器。</p>
+<p>哪怕小王的问题很简单，他也可能先等上好一会儿。要解释原因，就得看看调度器。它要决定每一轮让谁上机，以及每条请求这一轮能处理多少内容。</p>
+<h3>00:26　一个批次为什么会变？</h3>
+<p><strong>连续批处理允许在迭代边界调整成员</strong></p>
+<p>先看一种笨办法。甲和乙一起开始，甲只生成两步，乙要生成十步。如果非得等乙结束才能换人，甲留下的位置就可能一直空着。连续批处理允许在每轮结束时重新安排。</p>
+<p>甲一完成，只要资源允许，丙就可以进来，和乙一起继续计算。批次里的人会变，所以一次启动设置的上限，和每轮实际运行的条数经常不一样。</p>
+<blockquote>
+<p><strong>板书要点</strong>　甲第 2 步完成后，丙有机会在下一轮进来，无需等乙算满 10 步。</p>
+</blockquote>
+<h3>00:58　第一个限制管多少条？</h3>
+<p><strong>--max-num-seqs 4 限制单轮处理的序列数</strong></p>
+<p>把调度器想成一个教室管理员。第一件事是数座位。假设一轮最多处理四条序列，已经有三条在生成。门口又来了五条请求，即使剩余算力很多，本轮也最多再安排一个座位。</p>
+<p>剩余请求先在门口等。这个限制管的是本轮参与计算的序列数，和客户端能同时建立多少条连接是两回事。</p>
+<h3>01:26　第二个限制管多少工作量？</h3>
+<p><strong>--max-num-batched-tokens 控制单轮词元预算</strong></p>
+<p>接着要数每一轮能处理多少个词元。为了看清原理，把预算缩小到十六。假设三条普通解码请求，每条只往前走一步，不用投机解码。</p>
+<p>它们合起来占用三个词元，预算还剩十三。这时新来的提示词有三十个词元，座位虽然够了，工作量却超出了本轮预算。怎么才能让它先开始呢？</p>
+<h3>01:53　把长提示词分成几轮</h3>
+<p><strong>30 = 13 + 13 + 4，假设每轮先给解码留 3 个位置</strong></p>
+<p>开启分块预填充后，在这个例子里，先把长提示词的前十三个词元拿出来算。第一轮结束，还剩十七个。第二轮，如果三条解码请求都还在，就再处理十三个。</p>
+<p>第三轮才轮到最后四个。这样，长提示词能逐步推进，已经在输出的会话也有机会按时得到下一个词元。真实切分还会受块对齐和缓存余量影响。</p>
+<blockquote>
+<p><strong>板书要点</strong>　每轮给解码保留 3 个位置。第三轮只处理 4 个提示词元，还余 9 个位置。</p>
+</blockquote>
+<h3>02:23　为什么预算越大未必越好？</h3>
+<p><strong>观察 TTFT 与 TPOT，分别反映首字等待和后续节奏</strong></p>
+<p>如果一次多处理一些提示词，长文可能更早读完。但同一轮计算量也变大了，正在聊天的用户可能觉得文字冒出来的速度忽快忽慢。所以要分开看首个词元延迟和后续每个词元的耗时。</p>
+<p>前者回答多久开始说话，后者回答说起来顺不顺。再加上单位时间完成了多少输出，三个角度合在一起才够用。</p>
+<h2>从原理到部署</h2>
+<h3>02:51　调度还有第三道约束</h3>
+<p><strong>队列增长时要同时查看缓存压力和抢占</strong></p>
+<p>座位也有，工作量也没超，为什么请求还在排队？别忘了模型要保存上下文。每新增一条序列，或者给已有序列扩展长度，都可能要申请缓存块。如果缓存紧张，调度器就得推迟部分工作，甚至让一些请求暂时让出资源。</p>
+<p>这时继续加大批次上限，可能只会带来更多重复计算。先把缓存使用率和抢占次数放到同一条时间线上。</p>
+<h3>03:23　上机时先固定什么？</h3>
+<p><strong>保持 --max-num-seqs 32，比较 1024 与 2048</strong></p>
+<p>现在来设计一次实验。选一批短问答，再选一批长提示，按相同顺序和到达速率进行回放。保持最大序列数三十二，启用分块预填充。</p>
+<p>第一轮，词元预算一千零二十四。第二轮，改成两千零四十八。除此之外，模型、卡数、请求长度和采样方式都不变。两边先预热，分开统计长请求和短请求，别让平均数把差异藏起来。</p>
+<blockquote>
+<p><strong>板书要点</strong>　两次回放保持并发、到达速率与长短比例相同，先预热后计时。</p>
+</blockquote>
+<h3>03:56　如何读懂尾延迟？</h3>
+<p><strong>P95 从 900 ms 到 1 300 ms，变慢约 44%</strong></p>
+<p>假设一百次请求按等待时间从短到长排好。用最邻近秩的算法，排在第九十五位的就是我们要看的尾部指标。把预算调大以后，吞吐上升了，但短问答的这个等待时间从九百毫秒涨到一千三百毫秒。</p>
+<p>如果服务要求是一秒内，这次改动就没有达标。可以继续试中间档位，或者把长文和在线问答分到不同的服务池。</p>
+<h3>04:26　下一轮能放几个词元？</h3>
+<p><strong>还有序列名额且允许分块时，本轮最多处理 52 个</strong></p>
+<p>换一道题。总预算六十四，十二条普通解码请求各用一个词元，还有一条长文剩七十个词元没处理。如果座位足够，又允许分块，本轮最多还能处理多少个？</p>
+<p>六十四减十二，答案是五十二。如果最大序列数恰好也是十二呢？此时没有新座位了。记住，序列上限、单轮预算和缓存空间，要同时满足。</p>
+<h2>参数速查</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>参数或配置键</th>
+<th>控制范围</th>
+<th>容易忽略的条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--max-num-seqs</code></td>
+<td>单轮序列数上限</td>
+<td>约束该轮能处理多少条序列，不等同于连接数。</td>
+</tr>
+<tr>
+<td><code>--max-num-batched-tokens</code></td>
+<td>单轮词元预算</td>
+<td>不是单条上下文长度，也不是每秒词元数。</td>
+</tr>
+<tr>
+<td><code>--enable-chunked-prefill</code></td>
+<td>允许分块预填充</td>
+<td>长提示可跨多轮推进。留意对齐和后端限制。</td>
+</tr>
+<tr>
+<td><code>--max-model-len</code></td>
+<td>一条序列能有多长</td>
+<td>禁用分块时应特别核对它和单轮预算的约束。</td>
+</tr>
+</tbody></table></div>
+<h2>离线练习 · 把调度过程打印成三轮</h2>
+<p>只需本机 Python 3，不连接服务器。假设解码每轮固定使用 3 个位置，长提示允许分块且名额足够。</p>
+<pre><code class="language-python">remaining = 30
+budget, decode = 16, 3
+assert budget &gt; decode
+while remaining:
+    take = min(remaining, budget - decode)
+    remaining -= take
+    print(&quot;本轮&quot;, take, &quot;剩余&quot;, remaining)
+</code></pre>
+<p><strong>预期输出</strong></p>
+<pre><code class="language-text">本轮 13 剩余 17
+本轮 13 剩余 4
+本轮 4 剩余 0
+</code></pre>
+<p>把预算调到 12 再算。比较轮数变化，不能用模拟轮数代替延迟实测。</p>
+<h2>对照视频读配置</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>时间</th>
+<th>操作</th>
+<th>核验重点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>04:56</td>
+<td>把三个数字分开读</td>
+<td>32 条序列、1 024 个本轮词元、4 096 个上下文位置</td>
+</tr>
+<tr>
+<td>05:19</td>
+<td>为什么批预算可以小于提示长度？</td>
+<td>仅在分块可用且后端支持时这样设置</td>
+</tr>
+<tr>
+<td>05:43</td>
+<td>做一次单变量回放</td>
+<td>第二轮只把批预算从 1 024 调到 2 048</td>
+</tr>
+</tbody></table></div>
+<h2>上机验证</h2>
+<p>在已经安装匹配版本的昇腾推理环境中执行。先确认设备分配、模型支持和启动参数，以下命令不依赖本项目的部署子命令。</p>
+<pre><code class="language-bash">python -m pip show vllm vllm-ascend torch-npu
+vllm serve --help=all
+export MODEL=/path/to/local/model  # 替换为已准备好的模型目录
+</code></pre>
+<pre><code class="language-bash">vllm serve &quot;$MODEL&quot; --host 127.0.0.1 \
+  --enable-chunked-prefill --max-num-seqs 32 \
+  --max-num-batched-tokens 1024 --max-model-len 4096
+</code></pre>
+<p>设定一组 128 词元短输入和一组 3072 词元长输入，各请求最多输出 128。第二轮只把批预算改成 2048。保持到达顺序、速率、长度和并发不变。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>轮次</th>
+<th align="right">给解码</th>
+<th align="right">给长提示</th>
+<th align="right">长提示尚余</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td align="right">3</td>
+<td align="right">13</td>
+<td align="right">17</td>
+</tr>
+<tr>
+<td>2</td>
+<td align="right">3</td>
+<td align="right">13</td>
+<td align="right">4</td>
+</tr>
+<tr>
+<td>3</td>
+<td align="right">3</td>
+<td align="right">4</td>
+<td align="right">0</td>
+</tr>
+</tbody></table></div>
+<p>第三轮还有 9 个词元的预算。若没有其他可调度工作，剩余预算不会自动变成吞吐量。</p>
+<blockquote>
+<p>[!tip] 如何验收
+分别报告长短请求的 TTFT P95 和 TPOT，再比较输出吞吐、等待队列与抢占。仅在满足短请求延迟目标后选择吞吐更高的一组。</p>
+</blockquote>
+<h2>课后自测</h2>
+<p>总预算 32，本轮先调度 8 个单步解码。剩余长提示为 50 个词元，下一轮还有多少未读？</p>
+<blockquote>
+<p>[!question]- 展开参考答案
+若允许分块且名额与缓存充足，本轮最多读 24 个，下一轮还剩 26 个。若序列上限为 8，新请求本轮没有名额。</p>
+</blockquote>
+<h2>复现实验记录</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>组别</th>
+<th>版本、模型与卡数</th>
+<th>唯一改动</th>
+<th>输入与并发</th>
+<th>测量结果</th>
+<th>保留或回退的理由</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>基线</td>
+<td>待填</td>
+<td>无</td>
+<td>待填</td>
+<td>待测</td>
+<td>—</td>
+</tr>
+<tr>
+<td>对照</td>
+<td>同基线</td>
+<td>待填</td>
+<td>同基线</td>
+<td>待测</td>
+<td>待填</td>
+</tr>
+</tbody></table></div>
+<h2>官方资料</h2>
+<p><a href="https://docs.vllm.ai/en/latest/configuration/optimization/">优化与调度</a>　·　<a href="https://docs.vllm.ai/en/latest/configuration/engine_args/">引擎启动参数</a></p>
+<hr>
+<p><a href="#08">上一章 08 KV Cache 与显存</a>　·　<a href="#course">课程介绍与目录</a>　·　<a href="#10">下一章 10 前缀缓存</a></p>
+</section></article>
+<article class="lesson" id="10" data-category="模型评测课程" data-tags="模型评测,昇腾"><h1>第 10 章　前缀缓存</h1><section><div class="resources"><a href="#course">课程目录</a><a href="course/10.md" download>下载讲义</a></div><p><a href="course/10.mp4">▶ 中文动画 · 06:04</a>　·　<a href="course/10.pptx">课堂 PPT 与讲师备注</a></p><video controls playsinline preload="metadata" src="course/10.mp4"></video>
+<p><strong>同一份手册问两次，第二次能少算多少？</strong>　找出可复用的完整前缀，用冷热对照验证收益。</p>
+<p><a href="course/diagram11.png"><img loading="lazy" class="diagram" src="course/diagram11.png" alt="第 10 章　前缀缓存流程图，点击放大"></a></p>
+<p><strong>APC</strong> 是自动前缀缓存。<strong>块</strong>是一组连续词元的缓存分配或匹配单位。<strong>冷请求</strong>使用此前未缓存的前缀，<strong>热请求</strong>有机会复用此前结果。</p>
+<blockquote>
+<p>[!note] 课堂约定
+图示、耗时、容量和请求分布均为教学示例，未在 910C 上实测。参考文档使用 vLLM latest 和 Ascend main，参数、默认值和模型支持以实际安装版本为准。</p>
+</blockquote>
+<h2>跟着动画看原理</h2>
+<h3>00:00　先找出两次请求的共同部分</h3>
+<p><strong>两个问题不同，开头的文档可以完全相同</strong></p>
+<p>假设你给新员工发了一本很长的操作手册。第一位同事问，怎样申请设备？第二位同事问，怎样查看服务日志？两个人把同一本手册都放在问题前面。</p>
+<p>第一次提问，模型已经读过这段文字。第二次，能不能从读完手册的位置接着往下算？这就是自动前缀缓存要解决的问题。它尤其适合长文档上反复提问的场景。</p>
+<h3>00:30　它和普通 KV 缓存差在哪里？</h3>
+<p><strong>命中的是输入计算产生的 KV，答案仍要生成</strong></p>
+<p>普通解码时，模型会沿用这条请求前面已经算好的键和值。自动前缀缓存把这个思路扩展到不同请求。如果新请求的开头和之前一致，系统可以查找还保留着的缓存块，从命中的地方继续。</p>
+<p>两个同事的问题不同，答案当然还要分别生成。因此最值得关注的是开始回答之前的等待时间，后面的长篇生成未必明显变快。</p>
+<blockquote>
+<p><strong>板书要点</strong>　前缀命中减少重复的提示计算。若耗时主要来自长篇生成，端到端收益可能较小。</p>
+</blockquote>
+<h3>01:01　系统怎样认出同一段开头？</h3>
+<p><strong>块标识还可能包含适配器、多模态内容和隔离信息</strong></p>
+<p>用一个简单的办法来理解。每个块都有一张身份证，上面既包含当前这几个词元的信息，也包含之前那一段的指纹。这样，哪怕某句话一模一样，放在不同的文章后面，它对应的历史也不同。</p>
+<p>实际系统还可能把适配器编号、图片标识和缓存隔离信息算进去。所以，光看屏幕上最后一行文字相同，不能判断能否复用。</p>
+<h3>01:30　十个相同词元能命中多少？</h3>
+<p><strong>按完整块匹配的10 ÷ 4 得到 2 个完整块</strong></p>
+<p>我们把块大小假设成四个词元。两条输入前十个词元完全一样，从第十一个开始不同。第一块覆盖一到四，第二块覆盖五到八。</p>
+<p>第三块虽然头两个词元相同，后面已经分叉。按照完整块匹配的规则，这次最多复用前八个位置。真正的块大小和匹配粒度要查当前版本，别把例子里的四写成固定结论。</p>
+<blockquote>
+<p><strong>板书要点</strong>　前 10 个词元相同，按每 4 个词元一块计算，只有前两个完整块能复用。</p>
+</blockquote>
+<h3>01:59　为什么多一个空格也会影响命中？</h3>
+<p><strong>比较模板处理后的 token ID，找第一处分叉</strong></p>
+<p>有同事遇到一个现象，两次发出去的手册看上去完全一样，可每次都没省多少时间。检查原始消息才发现，系统在最前面加了当前时间。时间一变，开头的词元编号就可能不同，后面的块也跟着变。</p>
+<p>排查时先把两次输入用同一个模板展开，再比较词元编号。空格、换行和特殊标记都值得看，肉眼相似并不够。</p>
+<h3>02:29　怎样组织稳定的提示词？</h3>
+<p><strong>只在语义和权限允许时移动动态字段</strong></p>
+<p>假设提示词里既有固定的输出格式，又有每次变化的请求编号。如果编号只用来追踪日志，可以把它留在请求元数据里，不必塞进提示词开头。把稳定的规则和公共手册放在前面，具体问题放在后面。</p>
+<p>有一个前提，不能破坏消息角色、指令优先级和租户隔离。改完要重新检查答案，不能为了命中率改变任务含义。</p>
+<h2>从原理到部署</h2>
+<h3>02:59　怎样设计冷、热对照？</h3>
+<p><strong>--enable-prefix-caching；让三次请求命中同一副本</strong></p>
+<p>先用无关内容预热，排除第一次编译的影响。接着构造一个没有用过的公共前缀，发出请求甲，等它完成。请求乙保留这段前缀，只改最后的问题。</p>
+<p>再发请求丙，把开头换成另一段长度接近的内容。三条请求都送到同一份服务副本，输出长度尽量接近。每一轮换一组新材料，避免上一轮污染下一轮的冷启动样本。</p>
+<h3>03:30　怎样解释命中数据？</h3>
+<p><strong>同一窗口内的命中增量 ÷ 查询增量</strong></p>
+<p>假设观察窗口内，查询计数增加了一千，命中计数增加了八百。先看指标说明，两边的单位是否一致，是词元、块，还是别的单位。如果口径相同，命中比例就是百分之八十。</p>
+<p>这个数字不能解释成有八成请求直接返回了答案。接下来要对比相同输入长度下的首字延迟，看看公共部分的计算究竟省了多少。</p>
+<blockquote>
+<p><strong>板书要点</strong>　查询和命中必须取同一窗口、同一单位。80% 的命中率不等于 80% 的请求免计算。</p>
+</blockquote>
+<h3>04:00　为什么隔一会儿又不命中？</h3>
+<p><strong>复用依赖相同缓存域、兼容身份及仍可用的条目</strong></p>
+<p>刚测完的时候效果很好，十分钟以后再问，延迟又高了。先看路由。第二次请求有没有去了另一张卡上的独立副本？再看负载。中间如果涌入大量长请求，已经没有活跃引用的缓存可能被回收。</p>
+<p>最后看模型版本、适配器和隔离条件有没有变化。缓存是一种机会，不能把它当作一定存在的永久存储。</p>
+<h3>04:30　第七个词元变了</h3>
+<p><strong>第二块包含第 7 个词元，后续指纹也随之改变</strong></p>
+<p>再做一道题。每块仍然是四个词元，两份文档只有第七个词元不同，后面几千个词元又完全相同。能从第九个词元开始继续命中后面的块吗？在今天的链式匹配例子里，不能。</p>
+<p>第七个词元位于第二块，这个块的指纹改变，后续块的历史也跟着变。只剩第一块的四个词元能复用。这就是为什么排查时要从开头往后找。</p>
+<h2>参数速查</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>参数或配置键</th>
+<th>控制范围</th>
+<th>容易忽略的条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--enable-prefix-caching</code></td>
+<td>启用自动前缀缓存</td>
+<td>对相同前缀重复利用已经计算的 KV。</td>
+</tr>
+<tr>
+<td><code>--prefix-caching-hash-algo</code></td>
+<td>选择块哈希算法</td>
+<td>检查实现支持。初学实验沿用默认策略。</td>
+</tr>
+<tr>
+<td><code>--block-size</code></td>
+<td>缓存块的词元数</td>
+<td>下文的 4 是手算示例，实际取值受后端约束。</td>
+</tr>
+<tr>
+<td><code>--data-parallel-size</code></td>
+<td>副本数量</td>
+<td>独立副本的本地缓存不天然共享。</td>
+</tr>
+</tbody></table></div>
+<h2>离线练习 · 按编号比较公共前缀</h2>
+<p>只需本机 Python 3，不连接服务器。用单字符模拟已经分词后的 token ID，不对真实文本按字符判断命中。</p>
+<pre><code class="language-python">from os.path import commonprefix
+
+base = &quot;ABCDEFGHIJ甲甲&quot;
+for other in (&quot;ABCDEFGHIJ乙乙&quot;, &quot;ABCDEF改HIJ甲甲&quot;):
+    same = len(commonprefix([base, other]))
+    print(same, &quot;相同，完整块覆盖&quot;, same // 4 * 4)
+</code></pre>
+<p><strong>预期输出</strong></p>
+<pre><code class="language-text">10 相同，完整块覆盖 8
+6 相同，完整块覆盖 4
+</code></pre>
+<p>比较第二个案例，后缀完全相同也不会把分叉前的连续匹配长度补回来。</p>
+<h2>对照视频读配置</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>时间</th>
+<th>操作</th>
+<th>核验重点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>05:01</td>
+<td>把流量固定在一个副本</td>
+<td>启用前缀缓存，把数据并行度设为 1</td>
+</tr>
+<tr>
+<td>05:22</td>
+<td>只换末尾，再只换开头</td>
+<td>同一份手册，做两次不同位置的修改</td>
+</tr>
+<tr>
+<td>05:43</td>
+<td>怎样排除偶然波动？</td>
+<td>换新材料重复多轮，对比首字时间分布</td>
+</tr>
+</tbody></table></div>
+<h2>上机验证</h2>
+<p>在已经安装匹配版本的昇腾推理环境中执行。先确认设备分配、模型支持和启动参数，以下命令不依赖本项目的部署子命令。</p>
+<pre><code class="language-bash">python -m pip show vllm vllm-ascend torch-npu
+vllm serve --help=all
+export MODEL=/path/to/local/model  # 替换为已准备好的模型目录
+</code></pre>
+<pre><code class="language-bash">vllm serve &quot;$MODEL&quot; --host 127.0.0.1 \
+  --enable-prefix-caching --data-parallel-size 1
+</code></pre>
+<p>先用无关文本预热。A 用一份新手册，B 仅替换末尾问题，C 改动手册开头。固定采样和长度，依次完成 A、B、C。每轮更换新前缀。</p>
+<p>把字母看成词元编号，每 4 个一组。假设模型、缓存域和额外标识都相同。</p>
+<pre><code class="language-text">请求 A    ABCD    EFGH    IJ甲甲
+请求 B    ABCD    EFGH    IJ乙乙
+          命中    命中    从此块开始重算
+
+请求 C    ABCD    EF改H    IJ甲甲
+          命中    分叉     后续指纹也变了
+</code></pre>
+<p>多租户部署要遵守缓存隔离规则，不为追求命中率去掉隔离标识。</p>
+<blockquote>
+<p>[!tip] 如何验收
+比较首字时间和同一窗口内的命中增量。若 B 没有改善，检查实际 token ID、模板、路由、隔离条件、缓存回收和生成占比。</p>
+</blockquote>
+<h2>课后自测</h2>
+<p>公共前缀 35 个词元，完整块为 16 个词元，最多能复用多少？</p>
+<blockquote>
+<p>[!question]- 展开参考答案
+按完整块匹配且块仍有效时，最多复用 2 块共 32 个词元。后续 3 个公共词元不足一块。</p>
+</blockquote>
+<h2>复现实验记录</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>组别</th>
+<th>版本、模型与卡数</th>
+<th>唯一改动</th>
+<th>输入与并发</th>
+<th>测量结果</th>
+<th>保留或回退的理由</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>基线</td>
+<td>待填</td>
+<td>无</td>
+<td>待填</td>
+<td>待测</td>
+<td>—</td>
+</tr>
+<tr>
+<td>对照</td>
+<td>同基线</td>
+<td>待填</td>
+<td>同基线</td>
+<td>待测</td>
+<td>待填</td>
+</tr>
+</tbody></table></div>
+<h2>官方资料</h2>
+<p><a href="https://docs.vllm.ai/en/latest/features/automatic_prefix_caching/">自动前缀缓存</a>　·　<a href="https://docs.vllm.ai/en/latest/design/prefix_caching/">前缀匹配实现</a>　·　<a href="https://docs.vllm.ai/en/latest/configuration/engine_args/">引擎启动参数</a></p>
+<hr>
+<p><a href="#09">上一章 09 批处理调度</a>　·　<a href="#course">课程介绍与目录</a>　·　<a href="#11">下一章 11 图模式与编译</a></p>
+</section></article>
+<article class="lesson" id="11" data-category="模型评测课程" data-tags="模型评测,昇腾"><h1>第 11 章　图模式与编译</h1><section><div class="resources"><a href="#course">课程目录</a><a href="course/11.md" download>下载讲义</a></div><p><a href="course/11.mp4">▶ 中文动画 · 06:28</a>　·　<a href="course/11.pptx">课堂 PPT 与讲师备注</a></p><video controls playsinline preload="metadata" src="course/11.mp4"></video>
+<p><strong>每轮解码，主机为什么要反复发指令？</strong>　比较即时执行与图重放，区分编译成本和稳态收益。</p>
+<p><a href="course/diagram12.png"><img loading="lazy" class="diagram" src="course/diagram12.png" alt="第 11 章　图模式与编译流程图，点击放大"></a></p>
+<p><strong>词元（token）</strong> 是模型处理的基本单位，与汉字不一定一一对应。<strong>前向计算</strong>指模型从本轮输入算出预测结果的过程。主机（Host）负责任务调度，NPU 执行设备计算。</p>
+<blockquote>
+<p>[!note] 课堂约定
+图示、耗时、容量和请求分布均为教学示例，未在 910C 上实测。参考文档使用 vLLM latest 和 Ascend main，参数、默认值和模型支持以实际安装版本为准。</p>
+</blockquote>
+<h2>跟着动画看原理</h2>
+<h3>00:00　从提示词到第一个输出</h3>
+<p><strong>输入 20 个 token，输出 3 个 token</strong></p>
+<p>想象你在聊天窗口里输入，帮我写一封请假邮件。从按下回车，到第一个字出现，你等了一会儿。接下来，文字一小段一小段地冒出来。</p>
+<p>模型先读完提示词，这个阶段叫预填充。随后每一轮都利用前面的信息，接着往下生成，这叫解码。图模式要解决的问题，就藏在这一次次重复里。</p>
+<h3>00:27　主机和芯片怎样分工？</h3>
+<p><strong>把一轮前向计算简化成三个算子</strong></p>
+<p>屏幕上，蓝色代表主机，绿色代表执行计算的芯片。把一次模型计算放慢看，先做矩阵乘法，再做加法，最后做激活。每一步都可以看成一项小任务，我们把它叫作算子。</p>
+<p>普通执行时，主机会依次提交这些任务。假如芯片很快就算完了，下一条指令却没到，时间就花在等待上了。</p>
+<blockquote>
+<p><strong>板书要点</strong>　主机提交任务和设备计算可以重叠。只有等待落在关键路径上，减少提交才可能缩短延迟。</p>
+</blockquote>
+<h3>00:53　能否复用指令顺序？</h3>
+<p><strong>每轮数据会变，执行过程可能相同</strong></p>
+<p>请看第二轮。输入换了，前面那几个算子的顺序却没变。假设每轮都要提交三次，连续跑十轮，就得提交三十次。如果把这三步记录成一张图，后续每轮发起一次重放就行。</p>
+<p>想一想，提交次数变少了，计算结果能直接沿用吗？当然不能。每轮都有新输入，芯片还要重新计算。</p>
+<blockquote>
+<p><strong>板书要点</strong>　按 10 轮重放计算，图内主机提交由 30 次变为 10 次。这里忽略图外操作和首次捕获成本。</p>
+</blockquote>
+<h3>01:21　编译器能合并哪些步骤？</h3>
+<p><strong>将相邻运算合并</strong></p>
+<p>编译和图重放经常一起出现，我们把它们分开看。编译器先分析这些运算之间的依赖。比如，一个算子完成加法，紧接着另一个算子做激活。</p>
+<p>如果硬件和数据类型都允许，就可能把两次运算合在一起，少搬一次中间结果。至于到底有没有融合，需要看编译日志和算子记录。</p>
+<h3>01:48　捕获之后怎样重放？</h3>
+<p><strong>捕获有前期成本，重复执行才有机会受益</strong></p>
+<p>接下来是捕获。可以把它想成给执行过程录一段操作。系统先为某种输入形状准备缓冲区，记录要提交的设备工作。下一批数据进来，先检查条件，再把新数据放进准备好的位置。</p>
+<p>这时才轮到重放。所以，第一次启动可能花得更久，还要留出显存保存相关资源。</p>
+<h3>02:14　五个请求该选多大的图？</h3>
+<p><strong>5 个有效位置 ＋ 3 个补齐位置</strong></p>
+<p>我们算一道题。假设只有一、二、四、八这四种档位，每条请求这一轮只处理一个词元，其他条件都满足。现在有五个请求，选四个位置的图，装得下吗？</p>
+<p>差一个。往上找到八个位置的图，五个位置放真实数据，另外三个用来补齐。最后只取前五个结果。补齐占了八分之三的位置，能说耗时也多了这么多吗？还得实测。</p>
+<h2>从原理到部署</h2>
+<h3>02:46　哪些批次会绕过这张图？</h3>
+<p><strong>匹配还取决于批次类型和注意力后端</strong></p>
+<p>如果这一轮来了九个请求，最大的图只有八个位置。在这个简化例子里，就得走无图路径。还有一种更容易忽略的情况。</p>
+<p>五条请求里，四条在逐步生成，另一条刚进来，要处理一大段提示词。这就是混合批次。即使请求数相同，处理的词元数也可能相差很大，只给统一解码准备的整图就不适用了。</p>
+<h3>03:15　整图和分段图如何选择？</h3>
+<p><strong>FULL_DECODE_ONLY 只尝试统一解码整图</strong></p>
+<p>如果整段计算都能捕获，可以尝试整图。可要是中间有一个操作不支持捕获呢？可以把前后能捕获的部分分成两段，中间那一步放到图外执行。</p>
+<p>这就是分段模式。对主要做解码的服务，可以先试只给统一解码用整图。如果还要同时接收大量新提示词，就需要评估混合策略，看看分段执行有没有帮助。</p>
+<blockquote>
+<p><strong>板书要点</strong>　PIECEWISE 让一部分操作留在图外。FULL_AND_PIECEWISE 可按批次切换策略。</p>
+</blockquote>
+<h3>03:45　怎样建立对照组？</h3>
+<p><strong>--enforce-eager 与 --compilation-config 分两轮测试</strong></p>
+<p>我们来动手做对照。第一轮，使用强制即时执行参数，记录服务启动到能接请求花了多久。停掉服务，换成第二轮配置，只在符合条件的解码批次尝试整图。</p>
+<p>昇腾也沿用上游的图模式字段名，所以你会在配置里看到 <code>cudagraph_mode</code> 字段。真正负责捕获和重放的是昇腾的图机制。记得从日志里确认后端最终采用了哪种模式。</p>
+<h3>04:16　开图后为什么没变快？</h3>
+<p><strong>看到捕获日志，不能证明每批都发生了重放</strong></p>
+<p>两组都预热好，拿同一批请求分别测试，输入长度、生成长度和并发都保持一致。如果延迟几乎没变，先检查真实批次有没有用上图。接着看时间线，主机提交之间到底有多少空隙？</p>
+<p>如果绝大部分时间都用来做矩阵计算，减少提交动作带来的收益就很有限。还要核对输出，确保结果符合预期。</p>
+<h3>04:45　要不要多捕获一个档位？</h3>
+<p><strong>每轮少补 2 个位置，代价是多维护一个档位</strong></p>
+<p>最后留一道现场题。如果百分之八十的批次恰好有六个请求，现有的档位只有四和八，你会怎么改？先暂停想一下。</p>
+<p>可以增加六这个档位，每次匹配就少补两个位置。不过，捕获更多图也会占用显存，还可能拉长启动时间。把逐词延迟、吞吐量、冷启动和显存放在一起比较，才知道这个改动值不值得留下。</p>
+<h2>参数速查</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>参数或配置键</th>
+<th>控制范围</th>
+<th>容易忽略的条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--enforce-eager</code></td>
+<td>即时执行基线</td>
+<td>强制使用即时执行，适合先排除图路径问题。</td>
+</tr>
+<tr>
+<td><code>--compilation-config</code></td>
+<td>编译与图配置</td>
+<td>传入 JSON。cudagraph_mode 是上游沿用的字段名。</td>
+</tr>
+<tr>
+<td><code>cudagraph_capture_sizes</code></td>
+<td>候选捕获档位</td>
+<td>列表放在编译配置内。用真实批次分布选择档位。</td>
+</tr>
+<tr>
+<td><code>max_cudagraph_capture_size</code></td>
+<td>最大捕获规模</td>
+<td>限制捕获范围。缩小后，大批次可能走其他路径。</td>
+</tr>
+</tbody></table></div>
+<h2>离线练习 · 用二分查找选择档位</h2>
+<p>只需本机 Python 3，不连接服务器。在所有其他条件都满足、每条只处理 1 个词元时，先预测 4、5、9 各会匹配哪档。</p>
+<pre><code class="language-python">from bisect import bisect_left
+
+sizes = [1, 2, 4, 8]
+for count in (4, 5, 9):
+    index = bisect_left(sizes, count)
+    if index == len(sizes):
+        print(count, &quot;回退&quot;)
+    else:
+        print(count, &quot;匹配&quot;, sizes[index], &quot;补齐&quot;, sizes[index] - count)
+</code></pre>
+<p><strong>预期输出</strong></p>
+<pre><code class="language-text">4 匹配 4 补齐 0
+5 匹配 8 补齐 3
+9 回退
+</code></pre>
+<p>再加一个 6 档，改测 6 和 7。该算法只演示向上匹配，不模拟 vLLM 的完整分派。</p>
+<h2>对照视频读配置</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>时间</th>
+<th>操作</th>
+<th>核验重点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>05:15</td>
+<td>第一轮先建立基线</td>
+<td>强制即时执行，记录冷启动时间</td>
+</tr>
+<tr>
+<td>05:40</td>
+<td>第二轮只给统一解码尝试整图</td>
+<td>按配置对象传入图模式，不要同时强制即时执行</td>
+</tr>
+<tr>
+<td>06:04</td>
+<td>把模式和负载放在一起看</td>
+<td>同一模型、同一请求集，分别测短输出和长输出</td>
+</tr>
+</tbody></table></div>
+<h2>上机验证</h2>
+<p>在已经安装匹配版本的昇腾推理环境中执行。先确认设备分配、模型支持和启动参数，以下命令不依赖本项目的部署子命令。</p>
+<pre><code class="language-bash">python -m pip show vllm vllm-ascend torch-npu
+vllm serve --help=all
+export MODEL=/path/to/local/model  # 替换为已准备好的模型目录
+</code></pre>
+<p><strong>A、B 分开启动。</strong> 两组使用相同的卡、端口和请求集，先完成 A 组测试并停止进程，再执行 B。</p>
+<pre><code class="language-bash"># A 组完成后停止服务，再运行 B 组
+vllm serve &quot;$MODEL&quot; --host 127.0.0.1 --enforce-eager
+vllm serve &quot;$MODEL&quot; --host 127.0.0.1 \
+  --compilation-config &#39;{&quot;cudagraph_mode&quot;:&quot;FULL_DECODE_ONLY&quot;}&#39;
+</code></pre>
+<p>比较两组冷启动耗时。各自预热后，先回放纯解码占比较高的长输出，再回放混入长提示的负载。检查图捕获日志和实际运行时间线。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>图策略</th>
+<th>统一解码</th>
+<th>预填充或混合批次</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>NONE</code></td>
+<td>不重放</td>
+<td>不重放</td>
+</tr>
+<tr>
+<td><code>PIECEWISE</code></td>
+<td>分段</td>
+<td>分段</td>
+</tr>
+<tr>
+<td><code>FULL_DECODE_ONLY</code></td>
+<td>尝试整图</td>
+<td>不重放</td>
+</tr>
+<tr>
+<td><code>FULL_AND_PIECEWISE</code></td>
+<td>尝试整图</td>
+<td>分段</td>
+</tr>
+<tr>
+<td><code>FULL</code></td>
+<td>尝试整图</td>
+<td>尝试整图</td>
+</tr>
+</tbody></table></div>
+<p><code>NONE</code> 仅说明关闭运行时图策略，不等于关闭所有编译。Ascend 使用 ACLGraph 实现常规捕获和重放。后端可能调整模式。编译、捕获、重放是不同动作，有些路径也支持免编译捕获。</p>
+<blockquote>
+<p>[!tip] 如何验收
+同时看首个词元延迟 TTFT、后续逐词耗时 TPOT、吞吐和峰值显存。A 与 B 的编译路径也可能不同，不能把全部差值归因于重放。</p>
+</blockquote>
+<h2>课后自测</h2>
+<p>5 条请求各处理 1 个词元，8 档能装下。若每条改为一次验证 3 个词元，还能照搬这个结论吗？</p>
+<blockquote>
+<p>[!question]- 展开参考答案
+不能。候选工作量已变成 15 个词元，且分派还要看批次描述、查询长度和注意力后端。先找有效档位，再查回退。</p>
+</blockquote>
+<h2>复现实验记录</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>组别</th>
+<th>版本、模型与卡数</th>
+<th>唯一改动</th>
+<th>输入与并发</th>
+<th>测量结果</th>
+<th>保留或回退的理由</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>基线</td>
+<td>待填</td>
+<td>无</td>
+<td>待填</td>
+<td>待测</td>
+<td>—</td>
+</tr>
+<tr>
+<td>对照</td>
+<td>同基线</td>
+<td>待填</td>
+<td>同基线</td>
+<td>待测</td>
+<td>待填</td>
+</tr>
+</tbody></table></div>
+<h2>官方资料</h2>
+<p><a href="https://docs.vllm.ai/projects/ascend/en/main/user_guide/feature_guide/graph_mode.html">昇腾图模式</a>　·　<a href="https://docs.vllm.ai/en/latest/design/cuda_graphs/">图模式分派</a>　·　<a href="https://docs.vllm.ai/en/latest/configuration/engine_args/">引擎启动参数</a></p>
+<hr>
+<p><a href="#10">上一章 10 前缀缓存</a>　·　<a href="#course">课程介绍与目录</a>　·　<a href="#12">下一章 12 投机解码</a></p>
+</section></article>
+<article class="lesson" id="12" data-category="模型评测课程" data-tags="模型评测,昇腾"><h1>第 12 章　投机解码</h1><section><div class="resources"><a href="#course">课程目录</a><a href="course/12.md" download>下载讲义</a></div><p><a href="course/12.mp4">▶ 中文动画 · 06:00</a>　·　<a href="course/12.pptx">课堂 PPT 与讲师备注</a></p><video controls playsinline preload="metadata" src="course/12.mp4"></video>
+<p><strong>一次多猜几个词，怎样又快又不乱答？</strong>　用有效推进量和整轮耗时判断草稿是否划算。</p>
+<p><a href="course/diagram13.png"><img loading="lazy" class="diagram" src="course/diagram13.png" alt="第 12 章　投机解码流程图，点击放大"></a></p>
+<p><strong>候选</strong>是草稿提出的后续词元。<strong>接受长度</strong>只数通过验证的候选。<strong>有效推进量</strong>还可能包含目标模型给出的修正词元或额外词元。贪心解码每步选最高分词元。</p>
+<blockquote>
+<p>[!note] 课堂约定
+图示、耗时、容量和请求分布均为教学示例，未在 910C 上实测。参考文档使用 vLLM latest 和 Ascend main，参数、默认值和模型支持以实际安装版本为准。</p>
+</blockquote>
+<h2>跟着动画看原理</h2>
+<h3>00:00　普通解码慢在哪里？</h3>
+<p><strong>后一个词元依赖前一个结果，普通解码需逐步推进</strong></p>
+<p>假设你要把一句熟悉的话补完整，床前明月光，下一句是什么？人往往一下就想到了后面好几个字。普通自回归模型却要先得到一个词元，把它加入上下文，再去算下一个。</p>
+<p>如果每一步都要访问大量权重，即使只输出很少的内容，也要付出整轮计算的代价。能不能先找一个更便宜的办法，把可能的后续内容提出来？</p>
+<h3>00:28　谁提议，谁拍板？</h3>
+<p><strong>草稿只负责提出候选，目标模型负责验证</strong></p>
+<p>想象一位助理先写草稿，再交给主编审阅。助理的优势是写得快，主编的优势是判断可靠。投机解码也是这样。草稿方法先给出一小段候选词元，目标模型在一次验证里评估多个位置。</p>
+<p>系统根据接受规则决定保留多少。最重要的是，草稿猜得再像，也不能不经过验证就把整段直接交给用户。</p>
+<blockquote>
+<p><strong>板书要点</strong>　草稿给出候选，目标模型对多个位置做验证，系统依据接受规则确定保留长度。</p>
+</blockquote>
+<h3>00:57　第一个错误后面还能照抄吗？</h3>
+<p><strong>用贪心解码示意，第三个候选不一致就停止沿用</strong></p>
+<p>假设草稿连续猜了三个词元，甲、乙、丙。目标模型也选甲和乙，但它认为第三个应该是丁。在这个贪心解码例子里，先保留甲和乙，再用丁纠正第三个位置。</p>
+<p>如果草稿还猜了第四个词元，能不能继续沿用？不能直接沿用，因为它本来是接在丙后面的。从这里开始，上下文已经改变了。</p>
+<blockquote>
+<p><strong>板书要点</strong>　第三位改成丁，后续上下文随之改变。原来接在丙后面的候选不能直接沿用。</p>
+</blockquote>
+<h3>01:26　三个候选全对会怎样？</h3>
+<p><strong>这是可能出现的步进量，受结束符和长度上限限制</strong></p>
+<p>再看另一种情况，草稿一次提出三个候选，目标模型全部认可。如果还没遇到结束标记，输出预算也足够，有的实现还会利用最后一个位置的分布，再给出一个词元。这样，一轮验证最多可能往前推进四个位置。</p>
+<p>注意，这不代表速度变成了原来的四倍。写草稿、并行验证和维护状态，本身都要花时间。</p>
+<h3>01:55　不加载另一个大模型也能猜吗？</h3>
+<p><strong>ngram 适合提示中有可复用片段的任务</strong></p>
+<p>比如让模型从一份报告里摘录原文。它刚刚输出的几个词，在提示词里也出现过。我们就可以去已经出现的内容里找同样的片段，取出它后面跟着的几个词，作为候选。</p>
+<p>这种方法不用额外加载一套草稿模型，但它依赖重复。换成开放式写作，提示里可能根本找不到合适的后续，收益自然会变化。</p>
+<h3>02:23　多词元预测需要什么条件？</h3>
+<p><strong>MTP 需要匹配的模型和版本，不能给任意模型硬开</strong></p>
+<p>还有一类模型在训练时就加入了预测后续多个词元的模块。部署时，可以利用这些模块生成草稿。但先要确认模型确实带有对应结构，下载的权重也包含所需部分，当前昇腾插件支持这种路径。</p>
+<p>如果启动时就报模型类型不兼容，第一步是核对支持范围。单纯把候选长度从三改成二，解决不了模型缺少预测模块的问题。</p>
+<h2>从原理到部署</h2>
+<h3>02:54　一次猜多少合适？</h3>
+<p><strong>--speculative-config 中的 num_speculative_tokens 控制候选数</strong></p>
+<p>一次多猜几个，验证通过时就能走得更远。但第一个位置就出错时，后面多猜的内容可能都用不上。所以先从短草稿开始，例如每轮提议两个。</p>
+<p>固定模型、输入集和并发，再分别测试三个、四个。关注每轮平均接受多少、整轮花了多久，以及额外显存。如果接受长度几乎不变，验证成本却上涨，就应该往回调。</p>
+<h3>03:26　怎样算出真实收益？</h3>
+<p><strong>24 ÷ 3 = 8 ms/步，理想加速比为 10 ÷ 8 = 1.25</strong></p>
+<p>假设普通解码每前进一步需要十毫秒。开启投机后，包含提议和验证在内，一轮花二十四毫秒，平均能推进三个有效位置。二十四除以三，每个位置摊下来八毫秒，速度大约是原来的一点二五倍。</p>
+<p>如果换一种请求，平均只能推进两个位置呢？那就变成每步十二毫秒，比基线更慢。所以不能只看候选接受率。</p>
+<blockquote>
+<p><strong>板书要点</strong>　平均只能推进 2 个位置时，每步就要 12 ms，反而慢于原来的 10 ms。</p>
+</blockquote>
+<h3>03:56　怎样确认生成质量？</h3>
+<p><strong>先做确定性回归，再测实际采样分布与业务评分</strong></p>
+<p>上面的逐个比对，是为了讲清贪心解码。如果实际业务使用随机采样，正确的接受和修正规则还要考虑概率分布。两次文字不一样，并不能单独说明实现出错。</p>
+<p>先用固定输入和确定性设置做回归，检查结束标记、长度截断和异常输出。再按业务实际采样参数，比较任务通过率和输出分布。不要只保留跑得最快的样本。</p>
+<h3>04:27　哪些流量适合先试？</h3>
+<p><strong>同时测低并发逐词延迟和高并发吞吐</strong></p>
+<p>假如业务里一半请求是从手册里摘录文字，另一半是写创意文案，应该一起压测就下结论吗？先拆成两组。对重复度高的任务，试一试从提示词中找候选。</p>
+<p>对开放写作，看看候选能接受多少。每组先测单请求延迟，再测高并发吞吐。最后按真实流量比例混合回放，确认收益没有被额外的验证工作抵消。</p>
+<h2>参数速查</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>参数或配置键</th>
+<th>控制范围</th>
+<th>容易忽略的条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--speculative-config</code></td>
+<td>投机解码配置</td>
+<td>传入 JSON，包含草稿方法及候选长度。</td>
+</tr>
+<tr>
+<td><code>method</code></td>
+<td>候选来源</td>
+<td>ngram 按提示片段查找。mtp 要求预测模块支持。</td>
+</tr>
+<tr>
+<td><code>num_speculative_tokens</code></td>
+<td>候选词元数</td>
+<td>控制每轮候选规模，不能当作一定接受的数量。</td>
+</tr>
+<tr>
+<td><code>prompt_lookup_min / max</code></td>
+<td>匹配片段范围</td>
+<td>完整键为 prompt_lookup_min 和 prompt_lookup_max。</td>
+</tr>
+</tbody></table></div>
+<h2>离线练习 · 找到投机盈亏分界</h2>
+<p>只需本机 Python 3，不连接服务器。同样一轮 24 ms，计算不同推进量对应的每步平均成本。</p>
+<pre><code class="language-python">for advance in (2, 3, 4):
+    cost = 24 / advance
+    print(advance, cost, round(10 / cost, 2))
+</code></pre>
+<p><strong>预期输出</strong></p>
+<pre><code class="language-text">2 12.0 0.83
+3 8.0 1.25
+4 6.0 1.67
+</code></pre>
+<p>最后一列是相对于 10 ms 基线的加速比。低于 1 就比基线慢。</p>
+<h2>对照视频读配置</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>时间</th>
+<th>操作</th>
+<th>核验重点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>04:58</td>
+<td>先看草稿从哪里来</td>
+<td>ngram 从已出现的片段中找候选</td>
+</tr>
+<tr>
+<td>05:20</td>
+<td>三个数字不要混淆</td>
+<td>提议 3 个，匹配历史片段的长度为 2 至 5</td>
+</tr>
+<tr>
+<td>05:39</td>
+<td>和普通解码怎样对比？</td>
+<td>先去掉整个投机配置，得到基线</td>
+</tr>
+</tbody></table></div>
+<h2>上机验证</h2>
+<p>在已经安装匹配版本的昇腾推理环境中执行。先确认设备分配、模型支持和启动参数，以下命令不依赖本项目的部署子命令。</p>
+<pre><code class="language-bash">python -m pip show vllm vllm-ascend torch-npu
+vllm serve --help=all
+export MODEL=/path/to/local/model  # 替换为已准备好的模型目录
+</code></pre>
+<p>下例使用 ngram。只有在安装版本、模型及后端支持该方法时才做此实验。</p>
+<pre><code class="language-bash">vllm serve &quot;$MODEL&quot; --host 127.0.0.1 \
+  --speculative-config &#39;{&quot;method&quot;:&quot;ngram&quot;,&quot;num_speculative_tokens&quot;:3,&quot;prompt_lookup_min&quot;:2,&quot;prompt_lookup_max&quot;:5}&#39;
+</code></pre>
+<p>先移除整个投机参数建立基线。分别在原文摘录、开放续写中测试 2 个和 3 个候选，记录有效输出数、轮数、逐词时间、峰值显存及总吞吐。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>贪心验证案例</th>
+<th>草稿</th>
+<th>目标模型判断</th>
+<th>本轮有效结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>首位不符</td>
+<td>甲乙丙</td>
+<td>第一位选丁</td>
+<td>丁</td>
+</tr>
+<tr>
+<td>部分一致</td>
+<td>甲乙丙</td>
+<td>接受甲乙，第三位选丁</td>
+<td>甲乙丁</td>
+</tr>
+<tr>
+<td>全部一致</td>
+<td>甲乙丙</td>
+<td>继续给出丁</td>
+<td>可为甲乙丙丁</td>
+</tr>
+</tbody></table></div>
+<p>上表忽略提前结束和长度截断。随机采样需要相应的接受与修正规则。具备 MTP 权重和后端支持时，可另测 <code>{&quot;method&quot;:&quot;mtp&quot;,&quot;num_speculative_tokens&quot;:2}</code>，不要与 ngram 参数混填。</p>
+<blockquote>
+<p>[!tip] 如何验收
+用整段生成耗时除以有效输出词元数，口径一致地处理首词与预填充。比较平均接受长度和真实推进量时，要区分目标模型补出的词元。</p>
+</blockquote>
+<h2>课后自测</h2>
+<p>基线每步 12 ms，投机一轮 30 ms，平均推进 2.5 个位置，有没有节省？</p>
+<blockquote>
+<p>[!question]- 展开参考答案
+30 ÷ 2.5 = 12 ms，刚好持平。若另有未计入的准备时间还可能变慢。</p>
+</blockquote>
+<h2>复现实验记录</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>组别</th>
+<th>版本、模型与卡数</th>
+<th>唯一改动</th>
+<th>输入与并发</th>
+<th>测量结果</th>
+<th>保留或回退的理由</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>基线</td>
+<td>待填</td>
+<td>无</td>
+<td>待填</td>
+<td>待测</td>
+<td>—</td>
+</tr>
+<tr>
+<td>对照</td>
+<td>同基线</td>
+<td>待填</td>
+<td>同基线</td>
+<td>待测</td>
+<td>待填</td>
+</tr>
+</tbody></table></div>
+<h2>官方资料</h2>
+<p><a href="https://docs.vllm.ai/projects/ascend/en/main/user_guide/feature_guide/speculative_decoding.html">昇腾投机解码</a>　·　<a href="https://docs.vllm.ai/en/latest/configuration/engine_args/">引擎启动参数</a></p>
+<hr>
+<p><a href="#11">上一章 11 图模式与编译</a>　·　<a href="#course">课程介绍与目录</a>　·　<a href="#13">下一章 13 并行策略</a></p>
+</section></article>
+<article class="lesson" id="13" data-category="模型评测课程" data-tags="模型评测,昇腾"><h1>第 13 章　并行策略</h1><section><div class="resources"><a href="#course">课程目录</a><a href="course/13.md" download>下载讲义</a></div><p><a href="course/13.mp4">▶ 中文动画 · 06:05</a>　·　<a href="course/13.pptx">课堂 PPT 与讲师备注</a></p><video controls playsinline preload="metadata" src="course/13.mp4"></video>
+<p><strong>手里有八张卡，应该切开模型还是多放几份？</strong>　用卡数、通信和队列判断应切模型还是增加副本。</p>
+<p><a href="course/diagram14.png"><img loading="lazy" class="diagram" src="course/diagram14.png" alt="第 13 章　并行策略流程图，点击放大"></a></p>
+<p><strong>副本</strong>是可以独立处理请求的一套模型，可能跨多张卡。<strong>切分</strong>指把一个模型的层或张量分给不同设备。多卡之间需要通过集合通信或点对点传输交换数据。</p>
+<blockquote>
+<p>[!note] 课堂约定
+图示、耗时、容量和请求分布均为教学示例，未在 910C 上实测。参考文档使用 vLLM latest 和 Ascend main，参数、默认值和模型支持以实际安装版本为准。</p>
+</blockquote>
+<h2>跟着动画看原理</h2>
+<h3>00:00　先问模型能不能放下</h3>
+<p><strong>假设权重 56 GiB，每卡可用预算 40 GiB</strong></p>
+<p>拿到八张卡，先别急着把并行度写成八。第一件事，是判断一张卡能不能独立提供服务。假设权重就要五十六个单位，而每张卡能用的只有四十个单位，单卡肯定放不下。</p>
+<p>即使切成两份，每张卡理论上分到二十八个单位，也要给激活值和缓存留空间。先解决容量问题，再考虑多接请求。</p>
+<h3>00:27　张量并行怎么切一层？</h3>
+<p><strong>TP 把同一层的计算分给多张卡</strong></p>
+<p>看一个只有四列的权重矩阵。把前两列交给第一张卡，后两列交给第二张卡。两边拿到同一份输入，各自完成一部分矩阵乘法。</p>
+<p>从数学上说，把两边的结果按列拼起来，就得到了完整输出。实际框架可能让下一层直接接收分片，在其他位置再通信。这就是张量并行，切的是同一层里面的工作。</p>
+<blockquote>
+<p><strong>板书要点</strong>　示例把 4 列权重分成 2 列一组。某些实现会让下一层继续使用分片，延后结果汇合。</p>
+</blockquote>
+<h3>00:56　为什么多卡有时更慢？</h3>
+<p><strong>计算从 8 ms 降到 5 ms，新增通信 4 ms</strong></p>
+<p>如果把一份计算分给两个人，确实可能算得更快。但结果还得交换，快的一方可能还要等慢的一方。假设原来单卡算八毫秒，现在每张卡只算五毫秒，可关键路径上新增了四毫秒的通信。</p>
+<p>在不重叠的前提下，总共九毫秒，反而慢了一毫秒。所以比较方案时，要看实际暴露出来的等待，不能把并行度当作加速倍数。</p>
+<h3>01:26　流水线并行怎么切层？</h3>
+<p><strong>PP 按模型层分段，前一段的输出成为后一段输入</strong></p>
+<p>换一种切法。假设模型有八层，前四层放在第一组卡，后四层放在第二组卡。第一组算完，把中间结果传过去，第二组接着算。这叫流水线并行。</p>
+<p>如果只有一个任务，第二组得等第一组先工作。当多个小批次依次进入，前后两组才有机会同时忙起来。流水线上没有工作可做的空档，就叫流水线气泡。</p>
+<h3>01:55　数据并行怎样接更多请求？</h3>
+<p><strong>DP 让不同副本处理不同请求</strong></p>
+<p>如果两张卡已经足够放下一个完整的服务副本，而现在有四张卡，可以考虑启动两个副本。第一位用户的请求交给甲，第二位交给乙。每个副本都有自己需要的模型权重和缓存空间。</p>
+<p>这叫数据并行。它通常用来提升整体接待能力，一条请求本身未必会更快。还要留意分流是否均衡，以及重复前缀能不能回到原来的副本。</p>
+<h3>02:27　专家并行在忙什么？</h3>
+<p><strong>EP 面向混合专家模型，关注路由倾斜</strong></p>
+<p>有些模型里，每个词元只需要经过部分专家网络。这时候可以把不同专家放到不同设备上，由路由器决定词元发给谁，再把结果合回来。假设大多数词元都选中了同一个专家，一张卡排了很长的队，其他卡却很闲。</p>
+<p>要判断这种问题，就得看各专家收到多少词元，以及跨卡交换花了多长时间。普通稠密模型没有这一层专家路由。</p>
+<h2>从原理到部署</h2>
+<h3>02:58　八张卡能组成几个副本？</h3>
+<p><strong>简单稠密部署中，2 × 2 × 2 = 8 个设备进程</strong></p>
+<p>来算一笔资源账。每个流水阶段用两张卡做张量并行，一共两个阶段。一个完整副本需要二乘二，也就是四张卡。现在再放两个副本，总共要八张卡。</p>
+<p>这里假设每个设备进程用一张卡，不考虑其他并行维度。专家并行可能复用已有的通信组，不能再随手把专家数乘进去。</p>
+<blockquote>
+<p><strong>板书要点</strong>　一个副本用 4 卡，两个副本用 8 卡。专家并行可能复用通信组，不能机械相乘。</p>
+</blockquote>
+<h3>03:25　启动前要核对什么？</h3>
+<p><strong>--tensor-parallel-size 2 需要两个可用设备</strong></p>
+<p>要把张量并行度设成二，先确认服务进程真的能看到两张空闲设备。然后看模型配置，检查注意力头数和权重切分规则是否兼容。比如十二个查询头平均分到两张卡，每张六个。</p>
+<p>如果要平均分到五张，就不能整除。实际还要看模型实现和后端限制。最后检查卡间连接，尽量让频繁通信发生在带宽合适的设备之间。</p>
+<blockquote>
+<p><strong>板书要点</strong>　12 个查询头按两卡均分，每卡 6 个。能否切分还与模型实现和 KV 头布局有关。</p>
+</blockquote>
+<h3>03:57　怎样做公平对比？</h3>
+<p><strong>固定四卡和请求集，同时比较单请求延迟与总吞吐</strong></p>
+<p>假设四张卡有两种用法。方案甲，四张卡共同处理一个副本。方案乙，两张卡一组，开两个副本。前提是两张卡能放下模型和目标缓存。</p>
+<p>让两个方案接收相同总量的请求，先测低并发，再逐步加压。分别记录每个词元的耗时、总吞吐和各卡峰值显存。如果第二个方案只给一个副本发流量，这次比较就失去了意义。</p>
+<h3>04:30　哪条路最值得先试？</h3>
+<p><strong>若单请求慢，另查计算与通信的关键路径</strong></p>
+<p>假设一张卡已经能装下模型，只有一个用户时响应也很快。现在一到午休，排队时间就明显变长。你会先试什么？优先测增加副本能不能把队伍分短，同时检查入口分流是否合理。</p>
+<p>如果只有一位用户时就已经很慢，多放几份副本未必有帮助。先分清是容量不足、单条慢，还是排队久，再选择并行方式。</p>
+<h2>参数速查</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>参数或配置键</th>
+<th>控制范围</th>
+<th>容易忽略的条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--tensor-parallel-size</code></td>
+<td>张量并行 TP</td>
+<td>分摊单层工作。核对切分约束和卡间通信。</td>
+</tr>
+<tr>
+<td><code>--pipeline-parallel-size</code></td>
+<td>流水线并行 PP</td>
+<td>按层分段。需要模型、执行器和插件共同支持。</td>
+</tr>
+<tr>
+<td><code>--data-parallel-size</code></td>
+<td>数据并行 DP</td>
+<td>多个副本接收独立请求，核对流量是否均衡。</td>
+</tr>
+<tr>
+<td><code>--enable-expert-parallel</code></td>
+<td>专家并行 EP</td>
+<td>只在支持的 MoE 模型上评估，注意专家间负载差异。</td>
+</tr>
+</tbody></table></div>
+<h2>离线练习 · 列出设备用量</h2>
+<p>只需本机 Python 3，不连接服务器。每个设备进程用一卡，只计算普通 TP、PP、DP 的乘积。</p>
+<pre><code class="language-python">for tp, pp, dp in [(4, 1, 1), (2, 1, 2), (2, 2, 2)]:
+    print(&quot;每副本&quot;, tp * pp, &quot;合计&quot;, tp * pp * dp)
+</code></pre>
+<p><strong>预期输出</strong></p>
+<pre><code class="language-text">每副本 4 合计 4
+每副本 2 合计 4
+每副本 4 合计 8
+</code></pre>
+<p>前两种都用 4 卡。先确认单个双卡副本放得下，再讨论多副本的优势。</p>
+<h2>对照视频读配置</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>时间</th>
+<th>操作</th>
+<th>核验重点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>05:00</td>
+<td>读懂两路张量并行</td>
+<td>两卡协作完成一个模型副本</td>
+</tr>
+<tr>
+<td>05:22</td>
+<td>流水线并行度为一是什么意思？</td>
+<td>PP = 1 表示本例没有把模型沿层再分段</td>
+</tr>
+<tr>
+<td>05:43</td>
+<td>对比四卡的两种安排</td>
+<td>方案 A 用 TP4，方案 B 用 TP2 和 DP2</td>
+</tr>
+</tbody></table></div>
+<h2>上机验证</h2>
+<p>在已经安装匹配版本的昇腾推理环境中执行。先确认设备分配、模型支持和启动参数，以下命令不依赖本项目的部署子命令。</p>
+<pre><code class="language-bash">python -m pip show vllm vllm-ascend torch-npu
+vllm serve --help=all
+export MODEL=/path/to/local/model  # 替换为已准备好的模型目录
+</code></pre>
+<pre><code class="language-bash">vllm serve &quot;$MODEL&quot; --host 127.0.0.1 \
+  --tensor-parallel-size 2 --pipeline-parallel-size 1
+</code></pre>
+<p>先在两张获配设备上验证 TP2。四卡且模型可用时，再分两轮比较 TP4 与 TP2 加 DP2。保持整个系统收到的请求总量相同。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>优先对照</th>
+<th>观察什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一张卡放不下</td>
+<td>TP2 或支持的分层切分</td>
+<td>各卡权重及缓存余量</td>
+</tr>
+<tr>
+<td>低并发正常，高并发排队</td>
+<td>增加副本</td>
+<td>分流均衡度和等待时间</td>
+</tr>
+<tr>
+<td>一组卡明显更忙</td>
+<td>核对路由与专家分布</td>
+<td>每卡工作量、通信和等待</td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p>[!tip] 如何验收
+用各卡负载判断是否真的形成两个副本。对比低并发 TPOT 和高并发吞吐，记录通信耗时是否与计算重叠。</p>
+</blockquote>
+<h2>课后自测</h2>
+<p>8 张卡、每个副本 TP4 和 PP1，最多能放几份完整副本？如果每份再用 PP2 呢？</p>
+<blockquote>
+<p>[!question]- 展开参考答案
+在一进程一卡且没有其他维度的假设下，前者放 2 份，后者放 1 份。容量和通信拓扑还要另行核对。</p>
+</blockquote>
+<h2>复现实验记录</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>组别</th>
+<th>版本、模型与卡数</th>
+<th>唯一改动</th>
+<th>输入与并发</th>
+<th>测量结果</th>
+<th>保留或回退的理由</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>基线</td>
+<td>待填</td>
+<td>无</td>
+<td>待填</td>
+<td>待测</td>
+<td>—</td>
+</tr>
+<tr>
+<td>对照</td>
+<td>同基线</td>
+<td>待填</td>
+<td>同基线</td>
+<td>待测</td>
+<td>待填</td>
+</tr>
+</tbody></table></div>
+<h2>官方资料</h2>
+<p><a href="https://docs.vllm.ai/en/latest/serving/parallelism_scaling/">并行与扩展</a>　·　<a href="https://docs.vllm.ai/projects/ascend/en/main/user_guide/feature_guide/pipeline_parallel.html">昇腾流水线并行</a>　·　<a href="https://docs.vllm.ai/projects/ascend/en/main/user_guide/configuration/device_selection.html">昇腾设备选择</a>　·　<a href="https://docs.vllm.ai/en/latest/configuration/engine_args/">引擎启动参数</a></p>
+<hr>
+<p><a href="#12">上一章 12 投机解码</a>　·　<a href="#course">课程介绍与目录</a>　·　<a href="#14">下一章 14 PD 分离</a></p>
+</section></article>
+<article class="lesson" id="14" data-category="模型评测课程" data-tags="模型评测,昇腾"><h1>第 14 章　PD 分离</h1><section><div class="resources"><a href="#course">课程目录</a><a href="course/14.md" download>下载讲义</a></div><p><a href="course/14.mp4">▶ 中文动画 · 06:11</a>　·　<a href="course/14.pptx">课堂 PPT 与讲师备注</a></p><video controls playsinline preload="metadata" src="course/14.mp4"></video>
+<p><strong>为什么把读提示词和逐步生成分到两组设备？</strong>　沿请求路径区分服务、缓存传输和代理协调。</p>
+<p><a href="course/diagram15.png"><img loading="lazy" class="diagram" src="course/diagram15.png" alt="第 14 章　PD 分离流程图，点击放大"></a></p>
+<p>**Prefill（P）**集中处理提示词，**Decode（D）**逐步生成。<strong>代理</strong>协调请求和返回结果，<strong>连接器</strong>负责跨实例对接缓存状态。本文讨论 P/D 拆分，不要求新手直接改线上部署。</p>
+<blockquote>
+<p>[!note] 课堂约定
+图示、耗时、容量和请求分布均为教学示例，未在 910C 上实测。参考文档使用 vLLM latest 和 Ascend main，参数、默认值和模型支持以实际安装版本为准。</p>
+</blockquote>
+<h2>跟着动画看原理</h2>
+<h3>00:00　先认清两种工作</h3>
+<p><strong>P 是预填充，D 是解码</strong></p>
+<p>打开一个长文档问答服务，先等模型读完材料，随后看它逐步回答。前面集中处理提示词的阶段，叫预填充。后面一轮一轮生成的阶段，叫解码。屏幕上的两个英文字母，分别代表这两个阶段。</p>
+<p>前者一次能处理许多输入词元，后者更关心每一步能否及时完成。两者的资源需求和延迟目标并不完全一样。</p>
+<h3>00:29　放在一起有什么影响？</h3>
+<p><strong>先观察混合负载下的逐词间隔，再决定是否拆分</strong></p>
+<p>想象一台机器同时为两组用户工作。一组用户正在读回答，另一组用户突然提交了很长的文档。如果长提示占用一轮里大量计算，正在生成的用户就可能感觉输出卡了一下。</p>
+<p>可以先试分块预填充，控制每次处理的工作量。如果混合负载仍然频繁干扰，而且资源允许独立安排两个阶段，再考虑把它们拆开。</p>
+<blockquote>
+<p><strong>板书要点</strong>　先试分块预填充。若输出间隔仍受长提示干扰，再评估独立实例的额外成本。</p>
+</blockquote>
+<h3>00:58　拆开后谁负责什么？</h3>
+<p><strong>代理负责协调请求，两组实例分别处理不同阶段</strong></p>
+<p>拆开以后，客户端仍然可以只面对一个服务入口。入口代理给这次请求分配标识，协调两组实例。预填充实例负责处理长提示，生成需要交接的状态。</p>
+<p>解码实例拿到相应状态，继续生成，把结果通过服务入口返回给用户。具体由谁生成和返回第一个词元，要看连接器和代理的实现。做排查时先把实际的请求路径画出来。</p>
+<blockquote>
+<p><strong>板书要点</strong>　代理关联请求，P 生成状态，D 接续生成。第一个词元由谁返回取决于具体实现。</p>
+</blockquote>
+<h3>01:30　为什么要传 KV？</h3>
+<p><strong>传递上下文状态，避免解码端重新读取整段提示</strong></p>
+<p>我们能不能只把最后生成的那个字传过去？不行。要接着回答，解码端还得知道前文在不同模型层里留下了哪些信息。在常见的注意力模型中，这些信息就保存在各层的键和值里。</p>
+<p>把它们传到另一组设备，解码端才有机会省掉重新计算提示词的工作。另外还需要请求标识和位置等元数据，确保拿到的是同一条请求的状态。</p>
+<h3>02:02　交接代价有多大？</h3>
+<p><strong>2 ÷ 25 = 0.08 秒，未计建连、排队和同步</strong></p>
+<p>假设这次要传两份数据单位，链路每秒实际能传二十五份同样的单位。两除以二十五，得到零点零八秒，也就是八十毫秒。这里要用实际有效带宽，别直接把设备标称的比特率当成字节率。</p>
+<p>真实环境还有排队、建连和同步，有些传输也能跟计算重叠。做决策时要量出真正落在用户等待路径上的时间。</p>
+<h3>02:30　连接器怎样成对配置？</h3>
+<p><strong>--kv-transfer-config 中的角色要与部署分工一致</strong></p>
+<p>看一个昇腾官方教程里的例子。预填充一侧配置成生产者，把算好的状态提供出去。解码一侧配置成消费者，接收状态继续计算。</p>
+<p>中间的连接器负责具体交接。两边要使用兼容的连接器版本，模型权重、缓存格式和并行布局也得符合要求。只把角色这两个字段贴进命令，并不能让整套服务自动运转起来。</p>
+<h2>从原理到部署</h2>
+<h3>03:01　第一次联调先检查什么？</h3>
+<p><strong>服务端口负责请求，传输端口负责交接</strong></p>
+<p>先检查两端各自能否正常加载模型，确认设备分配没有冲突。然后核对入口代理使用的服务地址，以及连接器使用的传输地址和端口。两组端口用途不同。</p>
+<p>最后只发送一条很短的测试请求，用同一个请求标识串起三个进程里的日志。看到两端都启动了，只能说明进程活着，还得确认状态确实传到了目标实例。</p>
+<h3>03:31　吞吐为什么受较慢的一侧限制？</h3>
+<p><strong>固定请求分布且独立流水时，稳态上限约 8 条/秒</strong></p>
+<p>假设在相同请求长度下，预填充每秒能处理十二条，传输每秒能转交十条，解码每秒只能完成八条。整套系统能稳定完成多少条？在这个简化模型里，最多约八条。</p>
+<p>即使继续提高预填充能力，解码前面也只会排得更长。实际还要看每条请求生成多少内容，因为输出长度一变，解码端能完成的请求数也会变。</p>
+<blockquote>
+<p><strong>板书要点</strong>　在相同请求分布下，最慢阶段限制稳态能力。先解开 D 端瓶颈，再评估 P 端扩容。</p>
+</blockquote>
+<h3>04:01　卡在首字前还是首字后？</h3>
+<p><strong>对齐请求编号和时钟，避免直接相减不同机器的本地时间</strong></p>
+<p>如果很久都没有第一个字，先看代理排队和预填充耗时，同时确认实现里交接发生在首字之前还是之后。如果先出来一个字，然后停了很久，就重点看状态交接和解码端排队。</p>
+<p>跨机器对时间戳时，要保证时钟同步。没有可靠的时钟对齐，就优先看各进程内部记录的阶段耗时，别拿两台机器的本地时间直接相减。</p>
+<h3>04:31　值得拆成两组吗？</h3>
+<p><strong>同一指标、同一关键路径，无重叠时才可直接相减</strong></p>
+<p>最后看一个取舍。拆分以后，原来两种任务互相干扰造成的等待少了五十毫秒。但同一条关键路径上，又多了八十毫秒的传输等待，而且两段没有重叠。这次请求到底快了还是慢了？</p>
+<p>慢了三十毫秒。如果业务更重视输出平稳性，还要单独比较逐词间隔。先说清服务目标，再决定拆分能不能带来实际收益。</p>
+<h2>参数速查</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>参数或配置键</th>
+<th>控制范围</th>
+<th>容易忽略的条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--kv-transfer-config</code></td>
+<td>KV 交接配置</td>
+<td>指定连接器、角色、传输端口和拓扑信息。</td>
+</tr>
+<tr>
+<td><code>kv_connector</code></td>
+<td>连接器名称</td>
+<td>本章引用 MooncakeConnectorV1 教程示例。</td>
+</tr>
+<tr>
+<td><code>kv_role</code></td>
+<td>生产或消费角色</td>
+<td>P 用 kv_producer，D 用 kv_consumer。</td>
+</tr>
+<tr>
+<td><code>kv_port</code></td>
+<td>连接器端口</td>
+<td>区别于面向请求的 HTTP 服务端口。</td>
+</tr>
+</tbody></table></div>
+<h2>离线练习 · 给传输算一笔时间账</h2>
+<p>只需本机 Python 3，不连接服务器。假设 KV 传输量固定为 2 GiB，分别测算两档有效带宽。</p>
+<pre><code class="language-python">for bandwidth in (25, 50):
+    ms = 1000 * 2 / bandwidth
+    print(bandwidth, &quot;GiB/s&quot;, int(ms), &quot;ms&quot;)
+</code></pre>
+<p><strong>预期输出</strong></p>
+<pre><code class="language-text">25 GiB/s 80 ms
+50 GiB/s 40 ms
+</code></pre>
+<p>若只减少了 50 ms 干扰，哪一档理论上能抵消交接？这里假设没有其他开销，也没有重叠。</p>
+<h2>对照视频读配置</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>时间</th>
+<th>操作</th>
+<th>核验重点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>05:02</td>
+<td>先读预填充端的配置</td>
+<td>这是连接器字段示例，不能单独启动服务</td>
+</tr>
+<tr>
+<td>05:25</td>
+<td>解码端改哪两项？</td>
+<td>解码端接收 KV，示例使用 30100 端口</td>
+</tr>
+<tr>
+<td>05:48</td>
+<td>按请求编号核对交接</td>
+<td>先通一条，再增加并发</td>
+</tr>
+</tbody></table></div>
+<h2>上机验证</h2>
+<p>在已经安装匹配版本的昇腾推理环境中执行。先确认设备分配、模型支持和启动参数，以下命令不依赖本项目的部署子命令。</p>
+<pre><code class="language-bash">python -m pip show vllm vllm-ascend torch-npu
+vllm serve --help=all
+</code></pre>
+<p><strong>只展示 P 端传给 <code>--kv-transfer-config</code> 的 JSON。</strong> 它需要与 D 端、代理和配套传输组件共同使用，无法单独启动。</p>
+<pre><code class="language-json">{
+  &quot;kv_connector&quot;: &quot;MooncakeConnectorV1&quot;,
+  &quot;kv_role&quot;: &quot;kv_producer&quot;,
+  &quot;kv_port&quot;: &quot;30000&quot;,
+  &quot;kv_connector_extra_config&quot;: {
+    &quot;prefill&quot;: {&quot;dp_size&quot;: 1, &quot;tp_size&quot;: 1},
+    &quot;decode&quot;: {&quot;dp_size&quot;: 1, &quot;tp_size&quot;: 1}
+  }
+}
+</code></pre>
+<p>先在纸上标注 P、D、代理的地址和端口。设备、网卡、兼容的 Mooncake 组件和代理准备好后，按对应版本官方教程分别启动两端及代理，发送一条可追踪的短请求。</p>
+<p>下表描述单机教材拓扑，端口是示例值。D 端复制上面的 JSON，只把角色改成 <code>kv_consumer</code>，传输端口改成字符串 <code>&quot;30100&quot;</code>。两端都要知道两侧并行布局。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>角色</th>
+<th align="right">服务端口示例</th>
+<th align="right">KV 端口示例</th>
+<th>核验</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>P</td>
+<td align="right">13700</td>
+<td align="right">30000</td>
+<td>已完成提示处理，状态可交接</td>
+</tr>
+<tr>
+<td>D</td>
+<td align="right">13701</td>
+<td align="right">30100</td>
+<td>已收到对应状态，可继续解码</td>
+</tr>
+<tr>
+<td>代理</td>
+<td align="right">8080</td>
+<td align="right">不适用</td>
+<td>能关联两端并将输出返回调用方</td>
+</tr>
+</tbody></table></div>
+<p>单机教学案例可先按两个独立设备实例规划。实际网卡、通信配置、进程编排和代理接口要与目标版本的完整配方一致。</p>
+<blockquote>
+<p>[!tip] 如何验收
+用同一请求标识核对 P 完成、传输完成、D 开始和请求结束。核实输出与合部基线一致，再压测。仅复制 JSON 无法建立服务。</p>
+</blockquote>
+<h2>课后自测</h2>
+<p>P 每秒完成 20 条，D 每秒完成 15 条，但链路每秒只交接 9 条。优先调查谁？</p>
+<blockquote>
+<p>[!question]- 展开参考答案
+在请求分布一致、独立流水的假设下先查交接。链路限制约为每秒 9 条，还要验证是否有等待队列及其他串行开销。</p>
+</blockquote>
+<h2>复现实验记录</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>组别</th>
+<th>版本、模型与卡数</th>
+<th>唯一改动</th>
+<th>输入与并发</th>
+<th>测量结果</th>
+<th>保留或回退的理由</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>基线</td>
+<td>待填</td>
+<td>无</td>
+<td>待填</td>
+<td>待测</td>
+<td>—</td>
+</tr>
+<tr>
+<td>对照</td>
+<td>同基线</td>
+<td>待填</td>
+<td>同基线</td>
+<td>待测</td>
+<td>待填</td>
+</tr>
+</tbody></table></div>
+<h2>官方资料</h2>
+<p><a href="https://docs.vllm.ai/projects/ascend/en/main/tutorials/features/pd_disaggregation_mooncake_single_node.html">昇腾单机 Mooncake 分离教程</a>　·　<a href="https://docs.vllm.ai/en/latest/configuration/engine_args/">引擎启动参数</a></p>
+<hr>
+<p><a href="#13">上一章 13 并行策略</a>　·　<a href="#course">课程介绍与目录</a>　·　<a href="#15">下一章 15 Profiling 性能分析</a></p>
+</section></article>
+<article class="lesson" id="15" data-category="模型评测课程" data-tags="模型评测,昇腾"><h1>第 15 章　Profiling 性能分析</h1><section><div class="resources"><a href="#course">课程目录</a><a href="course/15.md" download>下载讲义</a></div><p><a href="course/15.mp4">▶ 中文动画 · 05:04</a>　·　<a href="course/15.pptx">课堂 PPT 与讲师备注</a></p><video controls playsinline preload="metadata" src="course/15.mp4"></video>
+<p><strong>时间线上最长的色块，值得先优化吗？</strong>　关闭采集复测。对照业务指标，检查局部节省能否传递到用户侧。</p>
+<p><a href="course/diagram16.png"><img loading="lazy" class="diagram" src="course/diagram16.png" alt="第 15 章　Profiling 性能分析流程图，点击放大"></a></p>
+<blockquote>
+<p>图示与算例用于教学。示例数据不代表特定硬件的实测结果。 工具与字段以当前安装版本为准。</p>
+</blockquote>
+<h2>跟着动画看原理</h2>
+<h3>00:00　从一个慢请求开始</h3>
+<p><strong>先用无采集基线确认问题可以复现</strong></p>
+<p>我们接到一张反馈单。同一个问题，上周回答得很快，这周却经常要多等半秒。有人建议把所有性能采集开关都打开。</p>
+<p>先停一下。如果换了输入或并发数，抓到的可能是另一个问题。先把慢请求复现，记录没有开启采集时的首词和生成速度。</p>
+<p>确定慢在首词之前还是之后，再决定需要观察哪一段。</p>
+<h3>00:29　先确定采集范围</h3>
+<p><strong>选择能覆盖问题的最短窗口</strong></p>
+<p>想象在一部两小时的录像里找一次停顿。要是知道发生在第几分钟，事情就容易多了。</p>
+<p>性能采集也一样。给目标请求留一个标识。做稳态测试时先完成预热，在故障出现前一点开始采集，覆盖几轮正常执行和异常执行，然后停止。</p>
+<p>研究冷启动时则要保留第一次加载和编译。两种目标不要混在同一份结论里。</p>
+<h3>00:59　选什么工具看哪一层</h3>
+<p><strong>msprof、torch_npu profiler 与 MindStudio Insight 分工不同</strong></p>
+<p>想查设备上发生了什么，可以按版本选择昇腾性能采集工具。想把框架里的算子和底层任务联系起来，就需要能保留框架事件的采集方式。</p>
+<p>采集结束，先检查文件包含哪些进程、哪些设备，还有没有目标时间段。再用时间线查看器打开兼容的跟踪文件。</p>
+<p>如果只有设备层记录，就不能仅凭一个内核名，断言它对应哪一行上层代码。</p>
+<h3>01:30　从上往下读一轮执行</h3>
+<p><strong>横轴表示时间，不同轨道表示不同的执行活动</strong></p>
+<p>请把时间线想成一张乐谱。横着看是时间，竖着看是不同声部。上面可能是主机线程，下面可能是设备计算流和通信流。</p>
+<p>先找一轮重复的计算，把范围放大。选择一个设备任务，观察它从哪里提交，什么时候开始，前面还有哪些未完成的工作。</p>
+<p>主机提交可以和设备计算重叠。两条轨道的耗时直接相加，往往会多算。</p>
+<h3>02:01　空白位置在等什么</h3>
+<p><strong>单条流空闲不能证明整张卡空闲</strong></p>
+<p>看见计算流中间有一条白缝，能说设备闲着吗？先看看其他流。可能通信还在跑，也可能上一轮的结果没有返回。</p>
+<p>如果相关设备流都停了，再回到主机线程。看看输入有没有准备好，任务有没有及时提交，记录里是否有同步等待。</p>
+<p>还要排除采集本身丢失事件。缺一条轨道和设备没有工作，画面上可能很像。</p>
+<h3>02:31　重叠的时间怎样算</h3>
+<p><strong>计算在 0～8 ms，通信在 5～9 ms</strong></p>
+<p>拿一张纸，画一条从零到九毫秒的线。计算从零跑到八，通信从五跑到九。下一步必须等两边都完成。</p>
+<p>八加四等于十二，但从开始到可以继续，只过去九毫秒。中间有三毫秒是重叠的。</p>
+<p>如果通信保持同样的起点，缩短到两毫秒，它在第七毫秒结束。此时还要等计算，整轮只省下一毫秒。</p>
+<h3>03:00　一个小算子为什么重要</h3>
+<p><strong>先按总量筛选，再回到关键路径</strong></p>
+<p>另一个例子。一个小任务每次只占零点一毫秒，却连续出现一百次。另一个大任务只执行一次，花了四毫秒。</p>
+<p>按单次耗时排序，你会先看到大任务。按累计时间看，小任务加起来却有十毫秒。</p>
+<p>这个总量可以帮我们筛选候选项。要估算用户能省多久，还要看这些任务是否重叠，是否真的挡住下一步。</p>
+<h3>03:29　多卡为什么要一起看</h3>
+<p><strong>通信中等待最久的进程可能最早到达</strong></p>
+<p>两个人约好一起出发。第一个人九点就到了，第二个人九点十分才来。第一个人等得最久，却不能因此认定他动作慢。</p>
+<p>多卡集合通信也可能出现这种现象。对齐同一轮、同一个通信操作，检查各个进程进入通信之前做了什么。</p>
+<p>如果某个进程一直晚到，就去检查它前面的计算量、数据准备和设备状态，再判断网络是否存在问题。</p>
+<h3>04:01　怎样验证优化有效</h3>
+<p><strong>采集窗口解释原因，无采集复测判断收益</strong></p>
+<p>性能采集要记录事件、占用处理器和写入文件，本身就可能改变执行节奏。采集时看到的吞吐，不适合直接作为交付数字。</p>
+<p>只改一个条件，关闭采集，用原始负载交替复测。除了看平均速度，还要比较慢请求、错误率和输出质量。</p>
+<p>如果局部缩短了，端到端却没有变化，回到时间线，看等待是不是转移到了别处。</p>
+<h3>04:31　一份可复核的分析记录</h3>
+<p><strong>截图保留时间轴、进程号和前后依赖</strong></p>
+<p>交一份分析记录时，选一张别人能复查的截图。保留横轴单位、设备编号、相关进程和前后相邻的事件。用文字说明哪一步挡住了下一步。</p>
+<p>接着给出一个能推翻当前解释的实验。比如，如果怀疑主机提交不及时，改变主机负载之后，空隙应该跟着变化。</p>
+<p>最后附上无采集复测结果。让同事能区分观察到的事实和仍需验证的判断。</p>
+<h2>时间轴练习</h2>
+<p>每个色块代表 1 ms，区间采用左闭右开。蓝色代表设备计算，橙色代表通信，空白表示该轨道没有工作。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>区间起点（ms）</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>计算</td>
+<td>🟦</td>
+<td>🟦</td>
+<td>🟦</td>
+<td>🟦</td>
+<td>🟦</td>
+<td>🟦</td>
+<td>🟦</td>
+<td>🟦</td>
+<td></td>
+</tr>
+<tr>
+<td>原通信</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>🟧</td>
+<td>🟧</td>
+<td>🟧</td>
+<td>🟧</td>
+</tr>
+<tr>
+<td>优化后通信</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>🟧</td>
+<td>🟧</td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p><strong>读图顺序</strong>　先看下一步依赖谁，再找最晚完成的一条轨道。原通信和优化后通信属于两次实验。两项任务并行且没有其他依赖时，结束点取两者的最大值。</p>
+<h2>上机采集路线</h2>
+<ol>
+<li>用相同请求复现问题，记录无采集时的延迟分布。保存模型、版本、rank 和采集目标。只在有授权的测试环境采集脱敏数据。</li>
+<li>需要框架映射时，按安装版本的指南选择 Ascend PyTorch Profiler（<code>torch_npu.profiler</code>）。若使用 <code>msprof</code> 附加采集，先确认工具可见目标进程，以及该模式包含哪些层级。</li>
+<li>在重复执行稳定后截取短窗口。使用 MindStudio Insight 加载工具支持的采集目录或 <code>trace_view.json</code>。确认主机与设备轨道、时间单位和进程范围，再放大异常区间。</li>
+<li>从等待结束点向前查依赖，记录上游任务及关联标识。标出未与计算重叠的通信时间。没有框架事件时，写明证据缺口。</li>
+<li>退出采集，复跑同负载。若局部快了但端到端不变，检查等待是否转移、是否存在其他更晚完成的分支。</li>
+</ol>
+<h2>离线练习</h2>
+<h3>通信缩短两毫秒，整轮能省多少？</h3>
+<p>计算覆盖 0～8 ms，通信覆盖 5～9 ms。下一轮等待两项都完成。现在通信提前到 7 ms 结束。两项起点不变，下一轮最早何时开始？</p>
+<p><strong>参考答案</strong>　原来在第 9 毫秒，现在在第 8 毫秒，整轮节省 1 毫秒。通信提前结束后，计算决定下一轮的起点。</p>
+<h2>课后验证</h2>
+<ul>
+<li><input disabled="" type="checkbox"> 在无采集状态记录基线，再用同一请求触发短时采集。</li>
+<li><input disabled="" type="checkbox"> 对齐主机、计算流与通信流，给最长暴露等待标起止时间。</li>
+<li><input disabled="" type="checkbox"> 关闭采集复测。对照业务指标，检查局部节省能否传递到用户侧。</li>
+</ul>
+<h2>官方资料</h2>
+<p><a href="https://docs.vllm.ai/projects/ascend/en/main/developer_guide/performance_and_debug/service_profiling_guide.html">昇腾服务性能采集指南</a></p>
+<hr>
+<p><a href="#14">上一章 14 PD 分离</a>　·　<a href="#course">课程介绍与目录</a>　·　<a href="#16">下一章 16 算子级优化</a></p>
+</section></article>
+<article class="lesson" id="16" data-category="模型评测课程" data-tags="模型评测,昇腾"><h1>第 16 章　算子级优化</h1><section><div class="resources"><a href="#course">课程目录</a><a href="course/16.md" download>下载讲义</a></div><p><a href="course/16.mp4">▶ 中文动画 · 06:05</a>　·　<a href="course/16.pptx">课堂 PPT 与讲师备注</a></p><video controls playsinline preload="metadata" src="course/16.mp4"></video>
+<p><strong>最耗时的算子，真是最值得改的地方吗？</strong>　用时间线确定瓶颈，再验证一次内核优化。</p>
+<p><a href="course/diagram17.png"><img loading="lazy" class="diagram" src="course/diagram17.png" alt="第 16 章　算子级优化流程图，点击放大"></a></p>
+<p><strong>算子</strong>描述计算逻辑，<strong>内核</strong>是设备实际执行的程序。<strong>关键路径</strong>上的工作决定了总完成时间。多个流可以同时工作，不能把每个流的时间直接相加。</p>
+<blockquote>
+<p>[!note] 课堂约定
+图示、耗时、容量和请求分布均为教学示例，未在 910C 上实测。参考文档使用 vLLM latest 和 Ascend main，参数、默认值和模型支持以实际安装版本为准。</p>
+</blockquote>
+<h2>跟着动画看原理</h2>
+<h3>00:00　从一句话找到设备工作</h3>
+<p><strong>先给一个固定请求划定分析范围</strong></p>
+<p>用户反馈，最近首字出来得特别慢。如果直接打开算子统计表，你会看到上百个名字，很难判断从哪儿下手。先把范围缩小。选一条能稳定复现的请求，记录输入有多长、并发是多少、慢在开始还是中间。</p>
+<p>再找到对应的模型前向计算，最后才沿着时间线进入设备内核。今天我们就顺着这个顺序，练习一次性能定位。</p>
+<h3>00:31　算子和内核有什么区别？</h3>
+<p><strong>一个算子可能拆成多个内核，多个算子也可能融合</strong></p>
+<p>以归一化为例。我们从数学角度描述一个操作，需要先统计这行数据的大小，再按比例调整各个元素。框架里可以把它表示成一个算子，设备上却可能分几次完成。</p>
+<p>反过来，相邻的加法和归一化，也有机会合在同一个内核里。所以看到两个名字不一样的记录，先看它们的调用关系，别只靠名字猜。</p>
+<blockquote>
+<p><strong>板书要点</strong>　框架中的一次运算可能拆成多个设备任务。通过调用关系把算子和内核对应起来。</p>
+</blockquote>
+<h3>00:59　怎么采到可用的数据？</h3>
+<p><strong>--profiler-config 在启动时指定采集器和输出路径</strong></p>
+<p>先在测试环境启动带性能采集配置的服务，输出目录要能写入。正常发几轮请求，让权重加载、编译和首次分配先结束。然后开启采集，只回放少量有代表性的请求，完成后立即停止。</p>
+<p>采集本身会增加负担，尤其是记录调用栈时。用这份数据找原因，最后还要关掉采集再测一次速度。</p>
+<h3>01:27　时间线先看哪一行？</h3>
+<p><strong>用同一段时间窗口对齐主机和 NPU</strong></p>
+<p>把性能文件放进分析工具，先放大出现慢请求的那几毫秒。上面一行看主机什么时候发出工作，下面一行看芯片什么时候开始算。如果设备空了一段，先向上找，主机是不是还没发出下一条工作。</p>
+<p>如果工作早就发了，就继续查前一项有没有完成，或者是不是还在等另一张卡的数据。空白只是线索，不能直接当成原因。</p>
+<h3>01:57　按单次耗时还是累计耗时排序？</h3>
+<p><strong>累计时间 = 调用次数 × 平均耗时</strong></p>
+<p>看一张简化的统计表。甲算子一次两毫秒，调用三次，加起来六毫秒。乙算子一次只有零点一毫秒，调用一百次，合计十毫秒。</p>
+<p>如果只按平均耗时排序，就会漏掉频繁出现的乙。但别急着宣布乙就是瓶颈。不同执行流之间可能重叠，要回到时间线上确认，消掉它能不能让这条请求更早结束。</p>
+<h3>02:26　为什么融合可能更快？</h3>
+<p><strong>若临时张量为 8 MiB，省一次写回和读入约 16 MiB</strong></p>
+<p>假设第一步加法产生八个单位的中间数据，第二步激活函数马上就要读。分开执行时，可能先写回设备的大容量存储，再从那里读回来。如果融合以后能把中间值留在片上，就有机会减少一次写和一次读，合起来十六个单位。</p>
+<p>这只是估算的数据搬运量。还要看片上空间够不够，融合之后有没有引入新的等待。</p>
+<h2>从原理到部署</h2>
+<h3>02:56　开关放在哪里？</h3>
+<p><strong>enable_static_kernel 适合评估形状稳定的场景</strong></p>
+<p>想在服务层做一次尝试，可以先看上游的编译配置，再看昇腾插件的扩展配置。比如，输入形状变化很少的任务，可以评估静态内核选项。它需要相应的编译路径支持，还可能增加启动时间。</p>
+<p>只改这一项，观察相同形状下实际执行的内核有没有变化。这个选项不保证刚才举例的加法和激活一定融合。</p>
+<h3>03:24　怎样估算优化上限？</h3>
+<p><strong>目标部分快 2 倍，整体耗时只减少 10%</strong></p>
+<p>假设一次请求需要一百毫秒，关键路径上有二十毫秒花在目标算子里。如果把这个算子的速度提高一倍，它就只需要十毫秒。剩下八十毫秒一点没变，总时间就从一百变成九十。</p>
+<p>看到了吗？算子本身快了一倍，整条请求只省了百分之十的时间。做开发之前先算一遍，有助于决定值不值得投入。</p>
+<blockquote>
+<p><strong>板书要点</strong>　目标部分从 20 ms 减到 10 ms，其余 80 ms 不变。先算上限，再安排开发投入。</p>
+</blockquote>
+<h3>03:53　改完要交哪些证据？</h3>
+<p><strong>记录形状、精度、版本、重复次数和波动</strong></p>
+<p>第一关，检查计算结果。除了常见输入，还要覆盖边界长度、非整齐形状和不同精度。第二关，用同样的形状和数据类型重复计时，看看结果是否稳定。第三关，关闭性能采集，重新跑业务请求。</p>
+<p>记录版本、启动参数和改动前后的数据。如果只看到内核变快，服务指标没变，要把这个限制也写清楚。</p>
+<h3>04:23　先改通信还是计算？</h3>
+<p><strong>总跨度 9 ms，先画出重叠区间</strong></p>
+<p>最后来做一道读图题。计算从零毫秒开始，到第八毫秒结束。通信从第三毫秒开始，到第九毫秒结束。两者的持续时间加起来是十四毫秒，用户真的等了十四毫秒吗？</p>
+<p>没有，两边重叠了五毫秒，总跨度只有九毫秒。如果只缩短计算，而通信的起止时间保持不变，结束时间仍然是第九毫秒。先看谁决定了最后的结束时刻。</p>
+<blockquote>
+<p><strong>板书要点</strong>　通信最晚在第 9 ms 结束。如果它的起止时间不变，只缩短计算不会提前完成请求。</p>
+</blockquote>
+<h2>参数速查</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>参数或配置键</th>
+<th>控制范围</th>
+<th>容易忽略的条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--profiler-config</code></td>
+<td>启动服务时配置采集器</td>
+<td>本例用 torch 采集，输出目录要可写。</td>
+</tr>
+<tr>
+<td><code>--additional-config</code></td>
+<td>昇腾插件扩展配置</td>
+<td>嵌套字段按本机版本的配置表填写。</td>
+</tr>
+<tr>
+<td><code>enable_static_kernel</code></td>
+<td>静态内核编译</td>
+<td>适合评估少量稳定形状，会改变前期编译成本。</td>
+</tr>
+<tr>
+<td><code>enable_super_kernel</code></td>
+<td>控制关联的组合优化</td>
+<td>部分版本跟随静态内核开关，隔离变量时显式关闭。</td>
+</tr>
+</tbody></table></div>
+<h2>离线练习 · 算一遍重叠区间</h2>
+<p>只需本机 Python 3，不连接服务器。给定计算和通信的起止时间，求两者的交集与总跨度。</p>
+<pre><code class="language-python">compute, comm = (0, 8), (3, 9)
+overlap = max(0, min(compute[1], comm[1]) - max(compute[0], comm[0]))
+span = max(compute[1], comm[1]) - min(compute[0], comm[0])
+print(&quot;重叠&quot;, overlap, &quot;跨度&quot;, span)
+</code></pre>
+<p><strong>预期输出</strong></p>
+<pre><code class="language-text">重叠 5 跨度 9
+</code></pre>
+<p>把计算结束时间改为 6 和 10。比较两种情况下谁决定最后完成时间。</p>
+<h2>对照视频读配置</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>时间</th>
+<th>操作</th>
+<th>核验重点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>04:55</td>
+<td>先配置采集器</td>
+<td>在测试实例启动时设置输出目录</td>
+</tr>
+<tr>
+<td>05:20</td>
+<td>用另一终端控制采集窗口</td>
+<td>先开始，再回放，最后停止</td>
+</tr>
+<tr>
+<td>05:43</td>
+<td>先找到瓶颈，再做对照</td>
+<td>采集期间找原因，关闭采集后测收益</td>
+</tr>
+</tbody></table></div>
+<h2>上机验证</h2>
+<p>在已经安装匹配版本的昇腾推理环境中执行。先确认设备分配、模型支持和启动参数，以下命令不依赖本项目的部署子命令。</p>
+<pre><code class="language-bash">python -m pip show vllm vllm-ascend torch-npu
+vllm serve --help=all
+export MODEL=/path/to/local/model  # 替换为已准备好的模型目录
+</code></pre>
+<pre><code class="language-bash">vllm serve &quot;$MODEL&quot; --host 127.0.0.1 \
+  --profiler-config &#39;{&quot;profiler&quot;:&quot;torch&quot;,&quot;torch_profiler_dir&quot;:&quot;./vllm_profile&quot;}&#39;
+</code></pre>
+<p>启动后先完成预热。用另一终端调用开始采集接口，回放少量固定请求，立即停止。对齐主机和设备时间线。最终性能比较要重启为不带采集的服务。</p>
+<p>只在获准的本机测试服务上开启短窗口采集。抓取结束后，用匹配版本的 MindStudio 工具查看主机、计算和通信行。</p>
+<pre><code class="language-bash">curl -fsS -X POST http://127.0.0.1:8000/start_profile
+# 在这里回放已经预热过的测试请求
+curl -fsS -X POST http://127.0.0.1:8000/stop_profile
+</code></pre>
+<p>静态内核对照实验另起一轮，基线将下方的 true 改成 false。先在本机文档核对字段。它不保证某两个指定算子融合。</p>
+<pre><code class="language-bash">vllm serve &quot;$MODEL&quot; --host 127.0.0.1 \
+  --additional-config &#39;{&quot;ascend_compilation_config&quot;:{&quot;enable_static_kernel&quot;:true,&quot;enable_super_kernel&quot;:false}}&#39;
+</code></pre>
+<blockquote>
+<p>[!tip] 如何验收
+对比相同形状、精度与次数。记录热算子的平均耗时和调用次数，不要把不同流中重叠的时间相加当作用户延迟。</p>
+</blockquote>
+<h2>课后自测</h2>
+<p>算子累计用时占 40%，能断定把它提速一倍就能缩短总耗时 20% 吗？</p>
+<blockquote>
+<p>[!question]- 展开参考答案
+不能。先确认 40% 是否位于关键路径，是否与通信或其他流重叠，以及优化会不会新增转换开销。</p>
+</blockquote>
+<h2>复现实验记录</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>组别</th>
+<th>版本、模型与卡数</th>
+<th>唯一改动</th>
+<th>输入与并发</th>
+<th>测量结果</th>
+<th>保留或回退的理由</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>基线</td>
+<td>待填</td>
+<td>无</td>
+<td>待填</td>
+<td>待测</td>
+<td>—</td>
+</tr>
+<tr>
+<td>对照</td>
+<td>同基线</td>
+<td>待填</td>
+<td>同基线</td>
+<td>待测</td>
+<td>待填</td>
+</tr>
+</tbody></table></div>
+<h2>官方资料</h2>
+<p><a href="https://docs.vllm.ai/projects/ascend/en/main/developer_guide/performance_and_debug/service_profiling_guide.html">昇腾服务性能采集</a>　·　<a href="https://docs.vllm.ai/projects/ascend/en/main/user_guide/configuration/additional_config.html">昇腾扩展配置</a>　·　<a href="https://docs.vllm.ai/projects/ascend/en/main/user_guide/feature_guide/graph_mode.html">昇腾图模式</a>　·　<a href="https://docs.vllm.ai/en/latest/configuration/engine_args/">引擎启动参数</a></p>
+<hr>
+<p><a href="#15">上一章 15 Profiling 性能分析</a>　·　<a href="#course">课程介绍与目录</a>　·　<a href="#17">下一章 17 常见故障与问题定位</a></p>
+</section></article>
+<article class="lesson" id="17" data-category="模型评测课程" data-tags="模型评测,昇腾"><h1>第 17 章　常见故障与问题定位</h1><section><div class="resources"><a href="#course">课程目录</a><a href="course/17.md" download>下载讲义</a></div><p><a href="course/17.mp4">▶ 中文动画 · 05:19</a>　·　<a href="course/17.pptx">课堂 PPT 与讲师备注</a></p><video controls playsinline preload="metadata" src="course/17.mp4"></video>
+<p><strong>服务报错时，怎样找到第一处异常？</strong>　恢复原名称再请求，整理预期、实际、版本和脱敏日志。</p>
+<p><a href="course/diagram18.png"><img loading="lazy" class="diagram" src="course/diagram18.png" alt="第 17 章　常见故障与问题定位流程图，点击放大"></a></p>
+<blockquote>
+<p>图示与算例用于教学。示例数据不代表特定硬件的实测结果。 工具与字段以当前安装版本为准。</p>
+</blockquote>
+<h2>跟着动画看原理</h2>
+<h3>00:00　先判断失败发生在哪一步</h3>
+<p><strong>启动失败、请求失败、结果异常要分别定位</strong></p>
+<p>一位同事发来一张截图，最后一行写着工作进程退出。这个信息能直接告诉我们原因吗？</p>
+<p>想象餐厅里客人迟迟拿不到菜。可能厨房根本没开门，可能订单没送进去，也可能菜已经做好，却送到了别桌。</p>
+<p>第一件事是确认阶段。模型有没有加载完成，服务能不能接收请求，收到的回答是不是符合预期。不同阶段要看不同证据。</p>
+<h3>00:32　先找哪一行日志</h3>
+<p><strong>保留最早错误之前和之后的上下文</strong></p>
+<p>假设第二个进程先报告权重文件不存在。几秒后，其他进程提示通信中断。最后，主进程报告启动失败。</p>
+<p>如果从最后一行开始改通信参数，你可能忙一下午也找不到原因。把相关进程的日志按同一时间基准排列，先找出最早能解释后续故障的具体异常。</p>
+<p>记录发生时间、进程编号和报错前后的操作，避免只截最后一行。</p>
+<h3>01:03　权重加载时显存不足</h3>
+<p><strong>区分加载权重、建立缓存与图捕获</strong></p>
+<p>同样是显存不足，发生时机很重要。如果刚读权重就失败，先看设备上有没有别的任务，模型精度是否符合预期，权重是否按计划分到多张卡。</p>
+<p>如果权重已经加载，建立缓存时才失败，再检查上下文上限和剩余显存。如果在图捕获时出现，记录触发失败的档位。</p>
+<p>一次只改一项，保留原始配置，才能知道哪一项真的起作用。</p>
+<h3>01:34　多卡卡住怎样缩小范围</h3>
+<p><strong>核对每个进程看到的设备和通信地址</strong></p>
+<p>有四张卡，某个进程却只能看到两张。先在进程实际运行的环境里检查可见列表。容器里的第零张卡，未必就是宿主机编号为零的卡。</p>
+<p>再核对每个进程的编号是否唯一、总进程数是否一致、通信地址能否互相到达。</p>
+<p>只要有一个进程提前退出，其他进程就可能一直等。优先排除这些情况，再考虑调整超时。</p>
+<h3>02:04　高并发时越来越慢</h3>
+<p><strong>先分开测输入长度和并发数</strong></p>
+<p>服务启动正常，单人提问也没问题。午休后大家同时使用，等待时间却越来越长。</p>
+<p>先固定每条请求的长度，只降低并发，观察排队和缓存占用。再把并发恢复，缩短输入，对比两轮结果。</p>
+<p>如果缓存紧张时同时出现大量抢占，值得继续查容量。如果队列还在增长，监控中设备却很空，就要检查前端、调度和压测客户端。</p>
+<h3>02:36　能列模型却不能聊天</h3>
+<p><strong>接口可达只验证了请求路径的一部分</strong></p>
+<p>列出模型成功，聊天却失败。先保留响应状态和错误正文，核对请求中的模型名是否与服务公布的名称一致。</p>
+<p>删除图片、工具调用和自定义字段，保留一句用户消息。先测普通返回，再试流式返回。</p>
+<p>如果最小请求通过，逐个把原来的字段加回来。如果返回成功但网页不显示，检查代理有没有缓冲，以及前端是否正确解析了每段事件。</p>
+<h3>03:09　回答变了就代表精度下降吗</h3>
+<p><strong>对齐采样参数、模型修订和分词器</strong></p>
+<p>昨天模型答对一道题，今天换了部署方式却答错。只凭一条回答，能认定量化有问题吗？先保存两端实际输入的词元编号，检查系统指令、聊天模板和截断位置。</p>
+<p>再固定采样条件和模型版本。选择一批有标准答案的样本，明确如何计分，比较整体结果和典型失败案例。</p>
+<p>不同表述可能同样正确。需要先定义任务的正确性标准。</p>
+<h3>03:42　请求偶尔中途断开</h3>
+<p><strong>把中断时刻对齐到代理和服务端日志</strong></p>
+<p>每次输出长一点，连接就在接近一分钟时断开。多次都落在相近时间，是一个很有用的线索。</p>
+<p>把客户端断开时间、代理记录和引擎日志放到一起。如果客户端已经收不到数据，服务端还在继续生成，优先检查返回链路和超时策略。</p>
+<p>保留已经显示的部分，按原请求统计中断。自动重试不能让失败样本从报告中消失。</p>
+<h3>04:13　什么叫最小复现</h3>
+<p><strong>只删掉与复现无关的条件</strong></p>
+<p>请同事帮你复现一个故障，他需要一整套生产环境吗？尽量用脱敏的短样本保留触发条件。先确认原问题能够出现，再一次去掉一个可选设置。</p>
+<p>如果去掉某个字段后问题消失，恢复它，再试一次。记录失败次数和总次数。偶发问题只跑一次成功，不能证明修复完成。</p>
+<p>原始现场要留存，避免精简过程把关键线索一起丢掉。</p>
+<h3>04:45　交给下一位工程师什么</h3>
+<p><strong>记录预期、实际、证据和回退条件</strong></p>
+<p>现在回到开头，工作进程退出。更有帮助的描述是，哪个版本，在什么设备上，用怎样的最小输入，在哪一步出现了哪条异常。</p>
+<p>附上已经验证过的假设，以及哪些条件还没有试过。分享前删去密码、令牌、真实用户内容和内部地址。</p>
+<p>修复以后，用原始失败样本和一组正常样本一起回归。既能复现，也能验证，这份故障记录才真正有用。</p>
+<h2>故障排查速查表</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>优先确认</th>
+<th>可验证的下一步</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>服务尚未就绪</td>
+<td>首个报错的进程和阶段</td>
+<td>对照权重分片、挂载、版本和设备可见性</td>
+</tr>
+<tr>
+<td>显存不足（OOM）</td>
+<td>在加载、建缓存、捕获还是运行时发生</td>
+<td>固定其余项，只改变相应阶段的一项配置</td>
+</tr>
+<tr>
+<td>多卡卡住</td>
+<td>各 rank 是否全部进入同一轮</td>
+<td>查是否有成员提前退出，再核对互联与进程映射</td>
+</tr>
+<tr>
+<td>请求返回错误</td>
+<td>实际模型名、请求字段、错误正文</td>
+<td>保留一句用户消息，依次加回自定义参数</td>
+</tr>
+<tr>
+<td>生成到一半中断</td>
+<td>客户端、代理与服务端的最后成功事件</td>
+<td>固定请求，比较直连与代理路径</td>
+</tr>
+<tr>
+<td>回答质量退化</td>
+<td>模板、输入编号、采样与评测集</td>
+<td>使用同一评分口径复核典型失败样本</td>
+</tr>
+</tbody></table></div>
+<p><strong>练习日志（模拟，时钟已对齐）</strong></p>
+<pre><code class="language-text">09:01:02.103  rank 2   权重分片未找到
+09:01:02.408  rank 2   工作进程退出
+09:01:32.510  rank 0   等待集合通信超时
+09:01:32.731  主进程   引擎启动失败
+</code></pre>
+<p>故障单需要包含发生范围、可复现的最小输入、版本组合、第一条有效异常、预期与实际、复现次数、已经排除的因素、修复验证和回退条件。对外分享时去除凭据、内部路径及业务数据。</p>
+<h2>离线练习</h2>
+<h3>通信中断就是根因吗？</h3>
+<p>进程 2 先报告权重缺失，随后其他进程通信超时。最后主进程退出。各机时钟已经同步。先验证什么？修复后如何检查？</p>
+<p><strong>参考答案</strong>　核对进程 2 看到的挂载、文件权限和权重分片清单。恢复一致的文件视图，复跑原请求与正常样本，确认各进程完成。</p>
+<h2>课后验证</h2>
+<ul>
+<li><input disabled="" type="checkbox"> 准备一条成功请求和一条只改变模型名的失败请求。</li>
+<li><input disabled="" type="checkbox"> 核对响应与入口日志，记录首次分歧。勿在生产环境注入故障。</li>
+<li><input disabled="" type="checkbox"> 恢复原名称再请求，整理预期、实际、版本和脱敏日志。</li>
+</ul>
+<h2>官方资料</h2>
+<p><a href="https://docs.vllm.ai/en/latest/usage/troubleshooting/">vLLM 故障排查</a></p>
+<hr>
+<p><a href="#16">上一章 16 算子级优化</a>　·　<a href="#course">课程介绍与目录</a>　·　<a href="#18">下一章 18 客户场景综合实战</a></p>
+</section></article>
+<article class="lesson" id="18" data-category="模型评测课程" data-tags="模型评测,昇腾"><h1>第 18 章　客户场景综合实战</h1><section><div class="resources"><a href="#course">课程目录</a><a href="course/18.md" download>下载讲义</a></div><p><a href="course/18.mp4">▶ 中文动画 · 05:24</a>　·　<a href="course/18.pptx">课堂 PPT 与讲师备注</a></p><video controls playsinline preload="metadata" src="course/18.mp4"></video>
+<p><strong>单台服务器退出后，怎样证明服务仍能达标？</strong>　分别记录故障前、切换中、恢复后的最低并发和未恢复请求数。</p>
+<p><a href="course/diagram19.png"><img loading="lazy" class="diagram" src="course/diagram19.png" alt="第 18 章　客户场景综合实战流程图，点击放大"></a></p>
+<blockquote>
+<p>图示与算例用于教学。客户报告的原始数据另列，候选方案尚待实测。 工具与字段以当前安装版本为准。</p>
+</blockquote>
+<h2>跟着动画看原理</h2>
+<h3>00:00　读懂并发承诺</h3>
+<p><strong>验收前统一并发的统计口径</strong></p>
+<p>假设你负责一个在线问答项目。客户说，业务高峰有很多人同时使用，每个人都要流畅地看到回答。</p>
+<p>先请大家分清三种人数。登录网页的人，已经发出问题的人，还有正在接收回答的人。它们可能差得很远。</p>
+<p>在这次演练里，我们采用最严格的口径，把目标写成同时处于生成阶段的路数。只连上网页却在排队的人，不能计入。</p>
+<h3>00:30　把单人目标换成集群目标</h3>
+<p><strong>持续解码所需的输出速度随活跃路数增加</strong></p>
+<p>先拿一个缩小的例子算。假设有一百人正在生成，每人每秒严格超过十个词元。全部加起来，服务就需要每秒输出超过一千个后续词元。</p>
+<p>如果有人每秒二十个，有人每秒只有五个，平均水平可能很漂亮，但仍然有人不达标。</p>
+<p>所以先用总量排除明显不够的方案，再用每条请求的首末时间和输出长度，检查最慢的一路。</p>
+<h3>01:01　如何审查现有报告</h3>
+<p><strong>总吞吐包含输入，不能直接当作生成速度</strong></p>
+<p>桌上摆着两份压测报告。一份用了基础规模，另一份把机器数量翻倍。比较之前，先确认模型修订、精度、输入输出长度和并发是否一致。</p>
+<p>当输入输出标称一样长，总吞吐却没有恰好等于输出的两倍，先回查实际生成长度、提前结束和测量窗口。</p>
+<p>把报告原值和自己的推算分栏保留。没有拿到原始记录时，差异原因先留作待验证。</p>
+<h3>01:34　如何分配有限的服务器</h3>
+<p><strong>先按完整实例计数，再换算服务器数量</strong></p>
+<p>这套模型把读提示词和逐步生成分开部署。为了保留已经验证过的切分方式，先在纸上画一块代表读入实例的短方块，再画一块代表生成实例的长方块。</p>
+<p>在每一块旁边写清它要占用几台服务器。把完整的方块相加，才能得到设备清单。</p>
+<p>这里最容易犯的错误，是把一个分布式实例看成一台机器，或者把同一批设备同时算作两种角色。</p>
+<h3>02:05　为什么选择在线冗余</h3>
+<p><strong>保留既有实例切分，新增路由仍需实测</strong></p>
+<p>看这套候选组合。四组负责读入，三组负责生成，平时都在线。调度器要知道哪一端还有缓存空间，哪一端的输入队列更短。</p>
+<p>先选好生成的目的地，再安排读入和缓存交接。四组对三组，一共十二条逻辑路径。每条都要检查传输和输出是否正确。</p>
+<p>新的路由改变了流量分布，因此不能简单地把已有报告乘上机器数量的比例。</p>
+<h3>02:38　抽掉生成侧的一台机器</h3>
+<p><strong>每个健康生成组由承担三分之一变成二分之一</strong></p>
+<p>请用手遮住一组生成实例里的一台机器。如果这组机器要共同完成每一轮计算，缺一个成员，就可能需要把整个实例隔离。</p>
+<p>原来有三个生成组，平均各承担三分之一。现在两个组各承担一半。用二分之一除以三分之一，得到一点五。</p>
+<p>每个健康组的目标负载提高了百分之五十。要检查显存、单路速度，还要验证已经在生成的请求能否恢复。</p>
+<h3>03:11　再抽掉读入侧的一台机器</h3>
+<p><strong>读入端要持续补上刚结束的请求</strong></p>
+<p>恢复上一轮的设备，这次只让读入端的一台机器退出。四个读入实例剩下三个。</p>
+<p>为什么解码端明明有空位，也可能维持不了并发？因为有人答完离开，就要有新的请求完成读入，才能及时接上。</p>
+<p>先用活跃路数除以平均生成时长，估算每秒需要多少条新请求。再除以剩余读入组数。最后换成长输入，看队列会不会一直增长。</p>
+<h3>03:43　缓存能放下多少路</h3>
+<p><strong>按目标路数和最长上下文估算逻辑位置</strong></p>
+<p>假设每条请求最多读入一千个词元，再生成一千个。先按满长估算，每路要给两千个逻辑位置留空间。</p>
+<p>把这个数字乘以故障后每个生成组需要承接的路数。它是一个位置数量，还没有换算成显存字节。</p>
+<p>再核对实际模型的缓存格式、块大小、每个进程能用多少块。分配不均时，最忙的进程可能比其他进程更早用完缓存。</p>
+<h3>04:15　在途请求怎样验收</h3>
+<p><strong>同一请求的停顿必须计入用户体验</strong></p>
+<p>一个用户已经收到半句回答，连接突然断掉。把新的问题分配给健康实例，并不能自动找回这半句后面的生成状态。</p>
+<p>演练时要跟踪原请求。检查客户端是否收到重复的文字，能否从确认的位置继续，恢复花了多久。</p>
+<p>把首个词元到最后一个词元之间的停顿一起计算。没有恢复的请求记作失败。即使恢复以后吞吐正常，也要单列切换时的并发缺口。</p>
+<h3>04:49　怎样写出可交付的结论</h3>
+<p><strong>逐项标明已有证据、规划推算与待测条件</strong></p>
+<p>最终评审时，先展示设备清单，说明每组承担什么工作。再展示正常、单台读入故障、单台生成故障和整组退出四种情形。</p>
+<p>单机故障仍按原门槛验收。整组退出如果允许降级，就写清楚如何控制接入。</p>
+<p>最后请同事任选一项数字，沿着表格找到它的来源。如果能说清哪些已经测过，哪些还要验证，你交付的就是一份可以继续执行的评测方案。</p>
+<h2>客户任务书</h2>
+<p>预算不超过 20 台 Atlas 800I A2。典型输入 500～1,000 tokens，输出约 1,000 tokens。要求 3,000 路同时生成，每路严格超过 10 tokens/s。任意一台服务器故障仍需达标，原整套 8 机退出允许降级。视频先用 100 人解释算法，下面按实际需求计算。</p>
+<h3>给定报告与计算口径</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>规模（1K 输入 / 1K 输出）</th>
+<th align="right">TTFT（ms）</th>
+<th align="right">TPOT（ms）</th>
+<th align="right">总吞吐（tokens/s）</th>
+<th align="right">输出吞吐（tokens/s）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>8 台</td>
+<td align="right">1,032.753</td>
+<td align="right">78.1943</td>
+<td align="right">42,538.2054</td>
+<td align="right">21,269.1027</td>
+</tr>
+<tr>
+<td>16 台</td>
+<td align="right">927.5849</td>
+<td align="right">79.5246</td>
+<td align="right">85,789.125</td>
+<td align="right">43,394.56</td>
+</tr>
+</tbody></table></div>
+<p>这是客户提供的汇总值。16 机总吞吐的一半为 42,894.5625，与报告输出相差约 500 tokens/s，需核对真实长度与时间窗。以 TPOT 折算约为每秒 12.57 个后续词元，无法代表每条流的最低速度。</p>
+<p><strong>门槛</strong>　3,000 路持续生成合计需超过 30,000 个后续词元每秒。单路 TPOT 必须小于 100 ms。8 机输出总量不足，16 机值得继续测，但还缺逐路明细。</p>
+<h3>20 台候选方案</h3>
+<p>沿用基线的双机预填充实例（P）和四机解码实例（D），实例内部并行参数以原始启动记录为准。四个 P 和三个 D 全部在线。按每台八个 NPU 模组估算，共 160 个。业务入口采用两个独立网关，计算网需验证所有 12 条 P 到 D 的 KV 交接路径。分开评估故障域、供电和带宽。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>条件</th>
+<th>可用实例</th>
+<th>测试重点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>正常</td>
+<td>4P + 3D</td>
+<td>每个 D 约 1,000 路</td>
+</tr>
+<tr>
+<td>单台 P 服务器退出</td>
+<td>3P + 3D</td>
+<td>读入供给能否持续跟上，检查队列积压</td>
+</tr>
+<tr>
+<td>单台 D 服务器退出</td>
+<td>4P + 2D</td>
+<td>每个 D 约 1,500 路，核对恢复前后的输出序号</td>
+</tr>
+<tr>
+<td>原整套 8 机退出</td>
+<td>2P + 2D</td>
+<td>测定可持续容量，优先保留在途请求</td>
+</tr>
+</tbody></table></div>
+<p>按输入、输出各 1,000 估算，故障时每个 D 的满长逻辑缓存需求约为 1,500 × 2,000 = 300 万个位置。换成显存需按模型缓存格式、块对齐和最忙进程校验。要保持 3,000 路以原报告节奏生成，每秒约需接续 3,000 × 12.57 ÷ 999 ≈ 37.75 个请求。若仅剩三个 P，每个约需 12.58 请求/s。</p>
+<p><strong>验收分界</strong>　每次只注入一种故障。用原请求 ID 跟踪重试、已输出内容、停顿与接续。分别记录切换前、切换中、恢复后的最低并发，不能把等待重建的请求计作正在生成。任何未恢复、重复或丢失的输出均需单列。没有完成这些实测前，20 台只是一套待验证设计。</p>
+<p><strong>结课提交</strong>　交一页设计图、一张正常和故障对照表、一份逐请求明细及结论。给每个数字标明来源，明确哪些场景通过、哪些未通过、哪些尚无证据。</p>
+<h2>离线练习</h2>
+<h3>20 台机器怎样满足单机故障要求？</h3>
+<p>4 个双机预填充实例和 3 个四机解码实例，共 20 台。目标为 3,000 路同时生成，每路严格超过 10 tokens/s。一台解码服务器退出后，每个健康解码组要接多少路？</p>
+<p><strong>参考答案</strong>　按整组隔离，还剩两组，每组 1,500 路，需超过 15,000 后续 tokens/s。容量核算无法证明中断请求能接续。还需按原请求进行故障验收。</p>
+<h2>课后验证</h2>
+<ul>
+<li><input disabled="" type="checkbox"> 分别画出正常、损失一个读入组、损失一个生成组的部署图。</li>
+<li><input disabled="" type="checkbox"> 按输入和输出各 1,000 个词元计算缓存需求，列出单机故障测试。</li>
+<li><input disabled="" type="checkbox"> 分别记录故障前、切换中、恢复后的最低并发和未恢复请求数。</li>
+</ul>
+<h2>官方资料</h2>
+<p><a href="https://docs.vllm.ai/projects/ascend/en/v0.30.0/tutorials/features/pd_disaggregation_mooncake_multi_node.html">vLLM Ascend 多机分离部署</a>　·　<a href="https://docs.vllm.ai/en/latest/benchmarking/cli/">vLLM 压测口径</a></p>
+<hr>
+<p><a href="#17">上一章 17 常见故障与问题定位</a>　·　<a href="#course">课程介绍与目录</a></p>
+</section></article>
+<article class="lesson" id="prompts" data-category="模型评测课程" data-tags="提示词"><h1>AI绘图与视频风格提示词参考</h1><section><div class="resources"><a href="course/prompts.md" download>下载讲义</a></div><a href="#course">返回课程目录</a><p><strong>一份可以直接复制、改写的提示词指南</strong>　适用于课堂教学、企业培训、科普讲解和方案汇报。</p>
+<p>写提示词前，先补全这句话。</p>
+<blockquote>
+<p>给【谁】看。看完后，希望他们能【说清一个关系、做对一个动作或作出一个选择】。</p>
+</blockquote>
+<p>例如，“给新店员讲订单处理”还可以写得更具体一些。“让第一次值班的店员看完后，能判断缺货订单应该交给谁。”有了这个目标，画面里最值得突出的是<strong>缺货分支和负责人</strong>。</p>
+<h2>一分钟选型</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>希望观众学会什么</th>
+<th>优先画什么</th>
+<th>适合的视频讲法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>记住顺序</td>
+<td>带编号的流程图</td>
+<td>每次点亮一步，最后展示全程</td>
+</tr>
+<tr>
+<td>理解原理</td>
+<td>手绘关系图、剖面图</td>
+<td>先提问，再逐层揭示原因</td>
+</tr>
+<tr>
+<td>分辨差异</td>
+<td>同尺度的左右对照图</td>
+<td>双屏同步，只改变一个条件</td>
+</tr>
+<tr>
+<td>做出选择</td>
+<td>判断树、方案对照表</td>
+<td>暂停让观众选，再解释结果</td>
+</tr>
+<tr>
+<td>跟着操作</td>
+<td>带局部放大的截图</td>
+<td>录屏示范，保留操作前后的变化</td>
+</tr>
+<tr>
+<td>看懂数据</td>
+<td>直接标注的图表</td>
+<td>先读坐标和单位，再突出关键差异</td>
+</tr>
+</tbody></table></div>
+<h2>先看效果 · 同一内容的四种画风</h2>
+<p>这个例子演示 AI 助手如何接力回答问题。预填充端（P）先处理提示词，解码端（D）接着生成回答。两端传递的 KV 缓存可以理解为前一步算好的上下文信息。观察四张图时，试着找出谁在处理输入、谁负责输出、中间交接了什么。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>科技风 · 看数据流向</th>
+<th>商务风 · 看阶段分工</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><img alt="深色芯片和 KV 传输路径" src="course/example1.png" /></td>
+<td><img alt="商务风三阶段流程图" src="course/example2.png" /></td>
+</tr>
+<tr>
+<td><strong>卡通风 · 记住角色</strong></td>
+<td><strong>手绘白板风 · 跟着推演</strong></td>
+</tr>
+<tr>
+<td><img alt="两个角色交接 KV 包裹" src="course/example3.png" /></td>
+<td><img alt="手绘白板展示两端协作" src="course/example4.png" /></td>
+</tr>
+</tbody></table></div>
+<p>下面三段 GIF 是无声动效预览，旁白稿可用于制作配音视频。播放速度只用于演示，图中省略了调度细节。</p>
+<h3>科技风 · 让观众跟着数据走</h3>
+<img alt="科技风动态示例，KV 从预填充端移向解码端" src="course/example5.gif" />
+
+<p><strong>看哪里</strong>　深蓝网格衬托芯片轮廓。蓝色代表输入，琥珀色标记正在传输的 KV，绿色代表生成。两端固定，眼睛就能跟着中间的色块移动。</p>
+<p><strong>样片旁白</strong>　“看中间这条线。预填充端算出的 KV 送到解码端，后续生成就能用上这段上下文。”</p>
+<blockquote>
+<p><strong>制作提示词</strong>　深蓝底，细网格，两端芯片固定。依次点亮输入、传输和输出。只让一个高亮对象移动，保留清楚的起点和终点。避免装饰性粒子遮挡线路。</p>
+</blockquote>
+<h3>商务风 · 让观众看清决策点</h3>
+<img alt="商务风动态示例，依次高亮预填充、交接和解码" src="course/example6.gif" />
+
+<p><strong>看哪里</strong>　白底、藏蓝标题、等距三段。高亮框移动，文字位置保持稳定。适合投影，也方便截取一帧放进方案。</p>
+<p><strong>样片旁白</strong>　“拆开部署后，两端可以分别规划容量。评估收益时，还要把中间这段传输耗时算进去。”</p>
+<blockquote>
+<p><strong>制作提示词</strong>　采用咨询报告版式，一页一个结论。横向排列三个阶段，用细线连接，逐项描边。结尾停留在决策依据上。性能数字必须标明测试条件或示例性质。</p>
+</blockquote>
+<h3>卡通风 · 先记住角色，再引入术语</h3>
+<img alt="卡通风动态示例，两个原创角色交接 KV 包裹" src="course/example7.gif" />
+
+<p><strong>看哪里</strong>　两个角色分别承担读题和续写。把 KV 画成一个包裹，交接完成后再出现输出标记。</p>
+<p><strong>样片旁白</strong>　“小 P 先读题，把算好的上下文交给小 D。小 D 打开包裹，接着往下写。这个包裹就代表 KV 缓存。”</p>
+<blockquote>
+<p><strong>制作提示词</strong>　奶油色背景，原创几何小角色，深色描边。用一次交接讲清职责。最后把角色名换成正式术语，提醒观众真实实现可能分块传输。</p>
+</blockquote>
+<h3>手绘白板风 · 边讲边画</h3>
+<img alt="类 Excalidraw 手绘白板静态示例" src="course/example8.png" />
+
+<p><strong>看哪里</strong>　浅色点阵纸、轻微倾斜的便签、不完全平直的描边。此图用 SVG 模拟 Excalidraw 的视觉效果。在白板上复现时，可以分三步画。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>第一步</th>
+<th>第二步</th>
+<th>第三步</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>画蓝框 P，问“谁先读题？”</td>
+<td>画绿框 D，问“它需要什么？”</td>
+<td>补上 KV 箭头，再问“这段搬运有成本吗？”</td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p><strong>制作提示词</strong>　使用浅色点阵白板、柔和色块和手绘箭头。先画问题，再画两个角色，最后补全中间关系。每次只新增一个概念，留出观众预测答案的时间。</p>
+</blockquote>
+<p><strong>迁移练习</strong>　把两个角色换成仓库和门店，把 KV 换成货物。科技风可以追踪运输路线，商务风可以突出交接责任，卡通风可以讲包裹的旅程，手绘白板风可以让学员补全配送步骤。</p>
+<h2>两份通用提示词</h2>
+<p>复制下方模板，把【】里的内容换成自己的材料。没有特殊要求的项目可以删掉。正式制作前，可以先让工具输出一张构图草稿或一段分镜。</p>
+<h3>绘图模板</h3>
+<pre><code class="language-text">请为【受众】制作一张讲解【主题】的课件插图。
+看完这张图，观众应能回答“【核心问题】”。
+
+内容依据为【粘贴原文、数据或操作步骤】。缺失的信息标为待确认。
+画面主体包括【对象】。用【箭头、位置、编号或对照】表达【关系】。
+采用【视觉风格】，背景为【颜色】，用【强调色】突出【唯一重点】。
+必须出现的文字有【标题、节点名称、单位】。保持原文准确，不添加装饰性小字。
+用于【投影、手机或打印】，画幅为【16:9、9:16 或 A4】。
+请输出【插图、可编辑矢量图或绘图代码】，并附一句适合口头讲解的图注。
+</code></pre>
+<h3>视频模板</h3>
+<pre><code class="language-text">请为【受众】设计一段【时长】的【横屏或竖屏】教学视频，主题为【主题】。
+教学目标是【观众看完能独立完成的事】。依据材料为【粘贴内容】。
+
+开场用【问题或情境】吸引注意，中间演示【关键变化】，结尾用【小测或总结】确认理解。
+画面采用【视觉风格】，讲解采用【白板推演、情景故事、同步对照等】。
+保持【主体、位置和配色】一致。每个镜头只突出一个动作，给观众留出看清结果的时间。
+旁白使用【语言、音色、语速和情绪】，首次出现的术语用一句话解释。
+配同步字幕，避开关键标签。背景音乐【关闭或低音量】，关键动作可加轻提示音。
+
+先按时间段给出分镜表，列出画面、动作、旁白、屏幕文字和停顿。
+核对总时长，标出需要补充的素材。若支持视频生成，再按分镜输出【成片规格】。
+</code></pre>
+<h2>跨领域练习 · 用四种画风讲借书流程</h2>
+<p>下面用一个虚构的社区图书角做练习。规则只有三条。提交借书申请后，管理员查询库存。有书就登记借出，无书就加入候补名单。<strong>候补成功不等于借书成功。</strong></p>
+<p>这张图先确定内容和逻辑。换画风时，判断条件和两个结果都要保留。</p>
+<p><a href="course/diagram20.png"><img loading="lazy" class="diagram" src="course/diagram20.png" alt="AI绘图与视频风格提示词参考流程图，点击放大"></a></p>
+<h3>科技风 · 突出状态变化</h3>
+<blockquote>
+<p>为第一次接触自助借阅的读者画一张 16:9 横版流程图。深蓝底，细网格，左侧是借书申请，中间放大库存查询界面。右侧分成上下两条光路。上方写“有书 → 登记借出”，下方写“无书 → 加入候补名单”。用绿色对勾和紫色时钟区分结果。只点亮正在说明的路线，避免光效盖住文字。</p>
+</blockquote>
+<p><strong>视频改写</strong>　固定镜头，让一个光点从申请移到查询界面。先演示有书，再回到查询节点演示无书。两次演示之间清除上一次的选中状态。</p>
+<h3>商务风 · 突出职责与判断</h3>
+<blockquote>
+<p>为图书角志愿者培训制作一页横版流程图。白底，藏蓝标题“借出前先确认库存”。上方为读者泳道，放“提交申请”。下方为管理员泳道，放“查询库存”，然后按“有书”和“无书”分到“登记借出”和“加入候补名单”。用细线对齐步骤，底部突出“候补仍需等待”。不要增设审批环节。</p>
+</blockquote>
+<p><strong>视频改写</strong>　先显示两个角色，再依次高亮职责。停在分支处提问“谁来确认库存？”，最后展示两种结果。</p>
+<h3>卡通风 · 用情境纠正常见误解</h3>
+<blockquote>
+<p>画一张暖色横版三格漫画，主角是一名背黄书包的原创小读者。第一格，小读者提交借书申请。第二格，管理员查库存，发现书已借完。第三格，小读者收到紫色候补卡，书仍留在画面之外。角落补一个绿色小对照框“有书时才登记借出”。保留气泡“排上队了，还要等书回来”。</p>
+</blockquote>
+<p><strong>视频改写</strong>　让主角先问“拿到候补卡就能带走书吗？”。给观众两秒猜答案，再让管理员用候补卡与借出记录作对照。</p>
+<h3>手绘白板风 · 让观众参与推演</h3>
+<blockquote>
+<p>画一张适合课堂投影的横版白板图。浅色点阵纸，深灰手绘线条，蓝色便签写“提交申请”，橙色菱形写“有书吗？”。下方分两支，分别写清“有”和“无”。请输出两个版本。提问版保留两个空白结果框，答案版补上绿色“登记借出”和紫色“加入候补名单”。两版位置完全一致。</p>
+</blockquote>
+<p><strong>视频改写</strong>　按讲解顺序逐笔画出节点，留出空框让观众作答。揭晓时只补答案，避免整张图重新排版。</p>
+<h2>绘图风格词库</h2>
+<p>选择一行，把最后一列直接加进绘图模板。若需要混搭，建议保留一种主画风，再借用另一种风格的单个元素。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>风格</th>
+<th>适用内容</th>
+<th>可复制的画面指令</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>极简扁平风</td>
+<td>概念、分类</td>
+<td>大面积留白，使用同一套扁平图标，每组保留一个关键词。</td>
+</tr>
+<tr>
+<td>科研插图风</td>
+<td>实验、结构、因果</td>
+<td>白底细线，统一编号和图例。用实线表示已观察到的关系，虚线表示假设。</td>
+</tr>
+<tr>
+<td>工程蓝图风</td>
+<td>装配、部件</td>
+<td>使用正视图和局部放大图。引线避开主体，仅标注材料中给出的尺寸。</td>
+</tr>
+<tr>
+<td>等距 2.5D 风</td>
+<td>空间布局、场地动线</td>
+<td>固定斜俯视角，用色块划分区域，用连续箭头标明行走方向。</td>
+</tr>
+<tr>
+<td>剖面分层风</td>
+<td>内部构造</td>
+<td>保留外轮廓，切开局部展示内部。标注放在两侧，引线互不交叉。</td>
+</tr>
+<tr>
+<td>地铁线路图风</td>
+<td>多路径流程</td>
+<td>每条路线使用独立颜色和编号，共用步骤画成换乘站，标明终点。</td>
+</tr>
+<tr>
+<td>积木拼装风</td>
+<td>模块组合</td>
+<td>将整体拆成几块有名字的积木，左侧展示零件，右侧展示组装结果。</td>
+</tr>
+<tr>
+<td>像素方块风</td>
+<td>数量、比例</td>
+<td>每个方格代表同一数量，用填充与描边区分已用和剩余，写明换算关系。</td>
+</tr>
+<tr>
+<td>数据新闻风</td>
+<td>趋势、对比</td>
+<td>用一句话概括发现，直接在图上标注关键数值，保留单位、时间范围和来源。</td>
+</tr>
+<tr>
+<td>杂志编辑风</td>
+<td>人物、历史、案例</td>
+<td>一张主图配一条时间线，短引文独立排版，留下清晰的阅读顺序。</td>
+</tr>
+<tr>
+<td>黏土绘本风</td>
+<td>儿童科普、生活技能</td>
+<td>圆润造型、柔光和哑光材质，用大小与动作突出主角，背景只保留必要道具。</td>
+</tr>
+<tr>
+<td>霓虹科幻风</td>
+<td>展览开场、未来场景</td>
+<td>暗色空间，轮廓使用冷色光，仅用一处亮色引导视线，正文区保持纯色。</td>
+</tr>
+</tbody></table></div>
+<h2>视频风格词库</h2>
+<p>画风决定一帧画面长什么样。视频还要决定<strong>观众先看哪里、什么时候停下来、下一秒发生什么</strong>。同一张商务图可以做成简报，也可以做成暂停答题的练习。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>视频形式</th>
+<th>适用内容</th>
+<th>可复制的镜头指令</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>科技动效</td>
+<td>数据或物体传递</td>
+<td>固定起点和终点，沿路径移动高亮标记，到达后再更新状态。</td>
+</tr>
+<tr>
+<td>商务简报</td>
+<td>方案评审</td>
+<td>先呈现结论，每次揭示一项依据，结尾停留在决策条件上。</td>
+</tr>
+<tr>
+<td>卡通故事</td>
+<td>常见误区</td>
+<td>让角色做一次选择，展示后果，给出正确做法，再请角色复述。</td>
+</tr>
+<tr>
+<td>白板推演</td>
+<td>分步推理</td>
+<td>从一个问题开始，边说边画，保留前一步笔迹，在关键推断前停顿。</td>
+</tr>
+<tr>
+<td>数学可视化</td>
+<td>公式与几何</td>
+<td>同一个量始终使用同一颜色，让图形变化和公式变换同步出现。</td>
+</tr>
+<tr>
+<td>屏幕实操</td>
+<td>软件教学</td>
+<td>先展示目标效果，再放大关键按钮。点击后停留到结果清晰可见。</td>
+</tr>
+<tr>
+<td>双屏对比</td>
+<td>前后变化、对照实验</td>
+<td>两侧共用时间轴和比例尺，注明唯一变化的条件，同步开始和暂停。</td>
+</tr>
+<tr>
+<td>三维拆解</td>
+<td>结构与装配</td>
+<td>先展示整体，沿装配轴分离零件，标出连接位置，再逆序复原。</td>
+</tr>
+<tr>
+<td>沙盘模拟</td>
+<td>资源分配、排队</td>
+<td>俯视固定场景，逐步增加人数，每轮更新队列长度，标明模拟条件。</td>
+</tr>
+<tr>
+<td>纪录片式讲述</td>
+<td>调研、案例复盘</td>
+<td>从一个现场问题切入，用资料或访谈支撑判断，标注重现场景与资料来源。</td>
+</tr>
+<tr>
+<td>定格动画</td>
+<td>制作过程</td>
+<td>固定机位和光线，逐帧移动材料，每完成一步短暂停留。</td>
+</tr>
+<tr>
+<td>互动测验</td>
+<td>复习、判断训练</td>
+<td>展示选项后静默三秒，揭晓答案，并解释最容易选错的一项。</td>
+</tr>
+</tbody></table></div>
+<h2>完整示范 · 把一句话改成可执行的分镜</h2>
+<p><strong>起点</strong>　“做一个好看的借书教学视频。”</p>
+<p><strong>补全后的提示词</strong></p>
+<blockquote>
+<p>为第一次使用社区图书角的读者制作一段 30 秒、16:9 的中文卡通教学短片。看完后，读者能区分“登记借出”和“加入候补名单”。沿用黄书包小读者、管理员和同一本蓝皮书。故事先演示无书的情况，再演示有书的情况。用紫色时钟标记候补，用绿色对勾标记借出，同时显示文字。旁白温和，字幕与语音同步。提问后留三秒，不提前显示答案。按下表制作。</p>
+</blockquote>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>时间</th>
+<th>画面与动作</th>
+<th>旁白</th>
+<th>屏幕重点文字</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0～4 秒</td>
+<td>小读者举起紫色候补卡，露出疑惑的表情</td>
+<td>“拿到这张卡，就能把书带走了吗？”</td>
+<td>能带走吗？</td>
+</tr>
+<tr>
+<td>4～10 秒</td>
+<td>回到申请时，管理员查库存，出现空书架</td>
+<td>“提交申请后，管理员先查一查，书架上还有没有这本书。”</td>
+<td>查询库存</td>
+</tr>
+<tr>
+<td>10～16 秒</td>
+<td>紫色时钟出现，读者名字进入候补名单</td>
+<td>“书已经借完了。现在只是排上了队，还要等。”</td>
+<td>无书 → 候补</td>
+</tr>
+<tr>
+<td>16～22 秒</td>
+<td>切到另一种情况，管理员登记后交出蓝皮书</td>
+<td>“如果有书，管理员登记借出，你就能把书带走。”</td>
+<td>有书 → 借出</td>
+</tr>
+<tr>
+<td>22～27 秒</td>
+<td>两张卡并排展示，问完后停三秒</td>
+<td>“哪张卡代表还要等？”</td>
+<td>候补卡 / 借出记录</td>
+</tr>
+<tr>
+<td>27～30 秒</td>
+<td>圈出紫色候补卡，保留文字标签</td>
+<td>“候补卡。还没借到书。”</td>
+<td>候补仍需等待</td>
+</tr>
+</tbody></table></div>
+<p>表中最后一列是画面上的关键词。完整字幕按旁白制作，避免重复遮挡主体。</p>
+<h2>换个主题试一试</h2>
+<p><strong>自然科学 · 一张图讲清水循环</strong></p>
+<blockquote>
+<p>面向小学高年级学生，画一张横版手绘剖面图。左侧是海面，右侧是山地和河流。用带方向的箭头连接蒸发、凝结、降水和地表径流，保留太阳作为能量来源。每个术语旁加一句日常语言解释。图注标明这是简化示意。另给一张去掉术语的课堂填空版。</p>
+</blockquote>
+<p><strong>企业培训 · 一段录屏教会表格筛选</strong></p>
+<blockquote>
+<p>为初次使用电子表格的员工制作 45 秒横屏录屏。使用虚构订单，演示如何只查看“待发货”记录，再清除筛选。先展示完整表格，鼠标停在按钮上再点击。放大筛选条件，保留列名。结尾恢复全部记录，请观众解释筛选与删除的区别。按实际软件界面制作，缺少截图时先列出所需素材。</p>
+</blockquote>
+<h2>交付格式怎么写</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>希望拿到的成果</th>
+<th>在提示词末尾补这一句</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>可在 Markdown 中修改的流程图</td>
+<td>请输出完整 Mermaid 代码块，给每个判断分支写清条件，并附纯文字流程。</td>
+</tr>
+<tr>
+<td>能移动节点的手绘白板</td>
+<td>请交付可编辑的 Excalidraw 源文件，文字、箭头、形状分别保留，另附预览图。</td>
+</tr>
+<tr>
+<td>可以放大的矢量插图</td>
+<td>请输出独立 SVG 文件，保留文字和分组，避免依赖外部字体文件或图片。</td>
+</tr>
+<tr>
+<td>文档中循环播放的短动画</td>
+<td>请交付无声 GIF 和一张静态对照图，首尾衔接自然，关键结果有停留。</td>
+</tr>
+<tr>
+<td>可修改的数学动画</td>
+<td>请提供 Manim 场景源码、运行环境说明和渲染预览，注明每一步对应的公式。</td>
+</tr>
+<tr>
+<td>可直接播放的教学视频</td>
+<td>请交付带配音的 MP4、独立字幕文件和旁白稿。若只能输出文字，请提供逐镜制作说明。</td>
+</tr>
+</tbody></table></div>
+<h2>可复用的绘图与动画代码</h2>
+<h3>Mermaid 示例 · 直接修改节点文字</h3>
+<p>下面演示程序如何判断能否复用已经记录的计算步骤。这里的“图”指计算图。把判断条件和两个结果换掉，就能复用这套分支布局。</p>
+<p><a href="course/diagram21.png"><img loading="lazy" class="diagram" src="course/diagram21.png" alt="AI绘图与视频风格提示词参考流程图，点击放大"></a></p>
+<p>复制整段 Mermaid 代码即可复用。将 <code>flowchart TD</code> 改为 <code>flowchart LR</code> 可让流程从左到右排列。</p>
+<h3>Manim 示例 · 一次点积如何算出 11</h3>
+<p><strong>静态分镜</strong>　① 显示两个向量 (1, 2) 和 (3, 4)　→　② 同位置相乘得到 3 和 8　→　③ 相加得到 11。</p>
+<pre><code class="language-python">from manim import BLUE_B, GREEN_B, YELLOW, Scene, Text, Transform, Write
+
+
+class DotDemo(Scene):
+    def construct(self):
+        line = Text(&quot;(1, 2) · (3, 4)&quot;, color=BLUE_B, font_size=54)
+        self.play(Write(line))
+        self.wait(1)
+        self.play(Transform(line, Text(&quot;1 × 3 + 2 × 4&quot;, color=YELLOW, font_size=54)))
+        self.wait(1)
+        self.play(Transform(line, Text(&quot;3 + 8 = 11&quot;, color=GREEN_B, font_size=54)))
+        self.wait(2)
+</code></pre>
+<p>把代码另存为 <code>dot_demo.py</code>，在已安装 Manim Community 的环境中用 <code>manim -pql dot_demo.py DotDemo</code> 预览。此处提供源代码和静态分镜。</p>
+<h2>三套可直接复制的组合提示词</h2>
+<blockquote>
+<p><strong>新人培训</strong>　请用卡通故事开场，接手绘白板解释原理，再切到实际操作。用同一个案例贯穿全程。每个缩写首次出现时给出中文含义，结尾安排一道预测题。配自然沉稳的中文男声和同步字幕。</p>
+</blockquote>
+<blockquote>
+<p><strong>客户交流</strong>　请用浅色商务风，先讲客户目标，再给方案关系图，最后解释风险和验收条件。每页只讲一个结论，实测值与推算值清楚区分。视频用稳定镜头和逐项高亮。</p>
+</blockquote>
+<blockquote>
+<p><strong>技术深讲</strong>　请用深蓝科技风画数据路径，用性能时间线解释等待，用数学动画拆解关键计算。给动态过程配一张可以暂停查看的静态图。没有真实采集数据时标明教学示意。</p>
+</blockquote>
+<h2>发布前检查</h2>
+<ul>
+<li><input disabled="" type="checkbox"> 让一位没看过原材料的人试读。他能用自己的话回答开头的问题吗？</li>
+<li><input disabled="" type="checkbox"> 隐去颜色后，能否靠文字、形状和方向读懂关系？</li>
+<li><input disabled="" type="checkbox"> 画面里的数字、条件、术语和箭头方向是否与原材料一致？</li>
+<li><input disabled="" type="checkbox"> 在实际投影或手机尺寸下，最小的字能看清吗？字幕有没有挡住操作？</li>
+<li><input disabled="" type="checkbox"> 静音看一遍视频，能跟上步骤吗？只听旁白，能理解关键变化吗？</li>
+<li><input disabled="" type="checkbox"> 案例已脱敏，示意数据已标明，图片、音乐和引用材料可用于预定的分享范围吗？</li>
+</ul>
+<p>若试读者走错了分支，可以直接这样修改提示词。</p>
+<blockquote>
+<p>保留原图的主题、布局和配色。试读者把【容易混淆的两项】看成了同一结果。请在分支旁补上判断条件，给两个结果使用不同的图标和动词。只修改这处，输出修订图和一句自测题。</p>
+</blockquote>
+</section></article>
+
 <article id="kv-cache" data-category="推理优化" data-tags="vLLM,KV Cache">
 <h1>KV Cache 到底占多少显存？</h1>
 <img class="cover" src="dusk.svg" alt="落日下的群山与湖面">

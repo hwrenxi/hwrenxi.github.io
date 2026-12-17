@@ -54,7 +54,7 @@
 <h2>模型评测项目系列课程</h2><span>从一次推理请求出发，学会压测、定位瓶颈和验收服务。</span>
 <div class="progress" data-chapters="{{ chapters|join(',') }}"></div></div><img src="assets/course.svg" alt=""></a>
 {{ heading('最新文章','posts') }}{{ rows(posts[:4]) }}
-{{ heading('近期更新','updates','更新日志') }}{{ rows(ordered[:5]) }}
+{{ heading('近期更新','updates','更新日志') }}{{ rows((ordered|rejectattr('kind','equalto','posts')|list)[:5]) }}
 {% elif item %}
 <article>
 <a class="back" href="{{ active if slug!='course' else 'index' }}.html">← {{ nav[active] if slug!='course' else '首页' }}</a>

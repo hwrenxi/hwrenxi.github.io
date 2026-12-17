@@ -106,7 +106,7 @@ def build():
                 shutil.copyfile(src, out/src)
     for name in ['rx.svg','dusk.svg','blog.js','style.css']:
         shutil.copyfile(name, out/name)
-    ordered = sorted(items.values(), key=lambda x: (x['updated'], x['date'], x['modified']), reverse=True)
+    ordered = sorted(items.values(), key=lambda x: (x['updated'], x['modified'], x['date']), reverse=True)
     projects = sorted([x for x in ordered if x['kind']=='projects'], key=lambda x:not x.get('featured'))
     posts = [x for x in ordered if x['kind']=='posts']
     index = [{k:x[k] for k in ['id','title','category','tags','text','updated']} for x in ordered]

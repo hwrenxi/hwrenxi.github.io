@@ -7,7 +7,7 @@
 <meta name="description" content="我在这里记录个人技术输出。我喜欢把复杂的问题画成图，或者用一组能手算的数字讲清楚。 三人行，必有我师焉">
 <link rel="icon" href="rx.svg">
 <link rel="stylesheet" href="style.css?v=2">
-<script defer src="blog.js?v=6"></script>
+<script defer src="blog.js?v=7"></script>
 </head>
 <body>
 <aside>
@@ -23,6 +23,32 @@
 </aside>
 <div><main></main><footer>© 2026 Renxi</footer></div>
 <template id="posts">
+<article id="gbsa-index-copy" data-date="2026-12-18" data-category="开源贡献与交流" data-tags="vLLM-Ascend,Issue,昇腾">
+<h1>vLLM-Ascend 讨论：切掉三列，为什么会复制整批索引？</h1>
+<p>我在读 Qwen4Exp 的 Union GBSA 预填充代码时，发现一个看似简单的切片可能触发额外复制。于是我在 GitHub 提交了 Issue #26386，讨论能否从生成索引的环节省掉这次复制。</p>
+<section>
+<h2>用两行数据看清间隔</h2>
+<p>假设每行前两个数是块编号，末尾三个数记录剩余词元的位置。切片后，第一行和第二行的起点依然相隔五个元素。</p>
+<table><tr><th>行</th><th>保留的块编号</th><th>跳过的位置</th></tr>
+<tr><td>第一行</td><td>10、11</td><td>1、2、3</td></tr>
+<tr><td>第二行</td><td>20、21</td><td>4、5、6</td></tr></table>
+<p>要把 10、11、20、21 连续放在一起，<code>contiguous()</code> 就需要复制这四个编号。只有一行时，行间的空隙不影响连续性。这次复制涉及的是块编号，KV 缓存仍留在原处。</p>
+<h2>我想和社区确认的问题</h2>
+<p>上游能否直接提供连续的块编号，同时为其他调用者保留剩余词元的位置？我在 CPU 上复现了多行复制。要判断它对 910C 推理性能的影响，还需要在设备上测量。</p>
+<a class="more" href="https://github.com/vllm-project/vllm-ascend/issues/26386">查看 GitHub Issue #26386</a>
+</section></article>
+<article id="cann-gelu-pr" data-date="2026-12-18" data-category="开源贡献与交流" data-tags="CANN,Ascend C,PR">
+<h1>参与 CANN 代码侦探：提交 Gelu 算子实现</h1>
+<p>我参加了第 18 期代码侦探活动，把 Gelu 算子的实现提交到了 cann-outreach 仓库。这里记录题目、代码评审和社区讨论的入口。</p>
+<section>
+<h2>怎样检查分块有没有漏掉数据？</h2>
+<p>Gelu 对每个输入元素独立计算。看算子实现时，可以先把输入画成一条数轴，检查各核负责的区间是否首尾相接。</p>
+<div class="steps"><span>第 1 核 · 0 至 3</span><span>第 2 核 · 4 至 6</span><span>第 3 核 · 7 至 9</span></div>
+<p>这是用 10 个元素和 3 个核做的手算示例。每核先分 3 个，余下的 1 个交给第 1 核。核对时，除了看总数是否等于 10，还要检查相邻区间有没有重叠。实际分块还需考虑搬运对齐和片上空间。</p>
+<h2>代码与交流</h2>
+<p>可以从<a href="https://cannjudge.cn/cann_code_detective/challenge18-gelucustom">第 18 题任务书</a>了解要求，在<a href="https://gitcode.com/cann/cann-learning-hub/discussions/80">社区活动帖</a>查看其他参与者的讨论。我的实现和评审记录在下面的 PR 中。</p>
+<a class="more" href="https://gitcode.com/cann/cann-outreach/pull/8059">查看 GitCode PR #8059</a>
+</section></article>
 <article id="gateway-testing" data-category="工程实践" data-tags="自动化测试,ONT,FTTR,Playwright,pytest">
 <h1>ONT 与 FTTR 网关自动化测试</h1>
 <p>面向中国移动智能网关的自动化测试框架，支持 ONT 单网关、FTTR 主网关和从网关，覆盖 Web 界面操作、Telnet 和 SSH 远程测试及 Ping 连通性检查。</p>

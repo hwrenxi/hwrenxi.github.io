@@ -21,7 +21,8 @@ const groups = {
 }
 for (const [key,n] of Object.entries({archive:posts.length,tags:groups.tags.length,categories:groups.categories.length}))
   document.querySelector('#counts').innerHTML += `<a href="#${key}"><b>${n}</b>${key==='archive'?'文章':menu[key][0]}</a>`
-const list = items => items.map(p=>`<a class="row" href="#${p.id}"><time>12-17</time>${p.querySelector('h1').textContent}</a>`).join('') || '<p>没有找到相关文章，试试其他关键词。</p>'
+const postDate = p => p.dataset.date || '2026-12-17'
+const list = items => items.map(p=>`<a class="row" href="#${p.id}"><time datetime="${postDate(p)}">${postDate(p).slice(5)}</time>${p.querySelector('h1').textContent}</a>`).join('') || '<p>没有找到相关文章，试试其他关键词。</p>'
 function display(post,full) {
   const p = post.cloneNode(true)
   p.removeAttribute('id')
@@ -40,7 +41,7 @@ function display(post,full) {
     }
     p.insertAdjacentHTML('beforeend','<div class="links">'+tags(post).map(t=>`<a href="#tags/${t}"># ${t}</a>`).join('')+'</div><a class="more" href="#home">返回首页</a>')
   }
-  p.querySelector('h1').insertAdjacentHTML('afterend',`<div class="meta">${icon('M3 5H21V21H3ZM3 10H21M8 3V7M16 3V7')}发表于 2026-12-17 <i></i>${icon('M2 5H9L12 8H22V20H2Z')}分类于 <a href="#categories/${post.dataset.category}">${post.dataset.category}</a></div>`)
+  p.querySelector('h1').insertAdjacentHTML('afterend',`<div class="meta">${icon('M3 5H21V21H3ZM3 10H21M8 3V7M16 3V7')}发表于 ${postDate(post)} <i></i>${icon('M2 5H9L12 8H22V20H2Z')}分类于 <a href="#categories/${post.dataset.category}">${post.dataset.category}</a></div>`)
   main.append(p)
 }
 function render(){
@@ -63,7 +64,7 @@ function render(){
       <h2>你好，我是 Renxi。</h2>
       <p>我在这里记录个人技术输出。我喜欢把复杂的问题画成图，或者用一组能手算的数字讲清楚。</p>
       <p>三人行，必有我师焉</p>
-      <div class="links"><a href="#course">模型评测课程</a><a href="#works">我的作品</a><a href="https://github.com/hwrenxi">GitHub</a></div>`
+      <div class="links"><a href="#course">模型评测课程</a><a href="#works">我的作品</a><a href="#categories/开源贡献与交流">开源贡献与交流</a><a href="https://github.com/hwrenxi">GitHub</a></div>`
     if(key==='tags'||key==='categories'){
       const match=(p,t)=>key==='tags'?tags(p).includes(t):p.dataset.category===t
       box.innerHTML+='<div class="links">'+groups[key].map(t=>`<a class="${filter===t?'active':''}" href="#${key}/${t}">${t} (${posts.filter(p=>match(p,t)).length})</a>`).join('')+'</div>'+list(posts.filter(p=>!filter||match(p,filter)))

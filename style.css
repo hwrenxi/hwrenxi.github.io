@@ -4,6 +4,9 @@ body{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:246px min
 aside{align-self:start;position:sticky;top:0}
 header,nav,.bio,article{background:white;box-shadow:0 2px 6px #263e5912}
 header{text-align:center;background:#203249;color:white;padding:25px 0 22px;font-size:22px}
+.brand{display:flex;align-items:center;justify-content:center;gap:4px}
+.profile-link{display:grid;place-items:center;width:36px;height:40px}
+.profile-link:focus-visible{outline:2px solid currentColor}
 header small{display:block;color:#cad5e1;font-size:13px;letter-spacing:2px}
 a{color:inherit;text-decoration:none}
 a:hover,p a,.active{color:#2469a1}

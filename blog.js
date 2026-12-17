@@ -61,7 +61,8 @@ function render(){
     if(key==='about') box.innerHTML+=`
       <img class="cover" style="margin-top:24px" src="dusk.svg" alt="落日下的群山与湖面">
       <h2>你好，我是 Renxi。</h2>
-      <p>我在这里分享用昇腾 NPU 跑大模型的经验，也记录模型评测和推理优化的学习笔记。</p>
+      <p>我在这里记录个人技术输出。我喜欢把复杂的问题画成图，或者用一组能手算的数字讲清楚。</p>
+      <p>三人行，必有我师焉</p>
       <div class="links"><a href="#course">模型评测课程</a><a href="#works">我的作品</a><a href="https://github.com/hwrenxi">GitHub</a></div>`
     if(key==='tags'||key==='categories'){
       const match=(p,t)=>key==='tags'?tags(p).includes(t):p.dataset.category===t
